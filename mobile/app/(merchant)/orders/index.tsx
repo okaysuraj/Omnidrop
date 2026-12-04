@@ -1,29 +1,23 @@
+import { Text, Pressable } from '@/components/ui';
+import { useAppTheme, useThemedStyles } from '@/providers/theme-provider';
 import {
-  BrutalBadge,
-  BrutalButton,
-  BrutalCard,
-  BrutalHeader,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+  Badge,
+  Button,
+  Card,
+  Header,
+} from '@/components/ui';
+import { Shadows, type AppColors } from '@/constants/theme';
 import { api } from '@/lib/api';
 import type * as Models from '@/types';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function MerchantOrdersScreen() {
+  const { colors } = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'New' | 'Preparing' | 'Ready' | 'History'>('New');
   const [orders, setOrders] = useState<Models.Order[]>([]);
@@ -92,18 +86,14 @@ export default function MerchantOrdersScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <BrutalTelemetryStrip
-        left="FULFILLMENT HUB // DISPATCH QUEUE"
-        right={`ACTIVE: ${orders.filter((o) => ['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP'].includes(o.status)).length}`}
-      />
 
-      <BrutalHeader
-        title="FULFILLMENT STATION"
+      <Header
+        title="Store orders"
         onBack={() => router.back()}
         rightAction={
-          <TouchableOpacity onPress={fetchOrders} style={styles.refreshIconBtn} activeOpacity={0.8}>
-            <MaterialIcons name="refresh" size={18} color={BrutalColors.black} />
-          </TouchableOpacity>
+          <Pressable accessibilityLabel="Refresh" onPress={fetchOrders} style={styles.refreshIconBtn} activeOpacity={0.8}>
+            <MaterialIcons name="refresh" size={18} color={colors.text} />
+          </Pressable>
         }
       />
 
@@ -115,7 +105,7 @@ export default function MerchantOrdersScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            tintColor={BrutalColors.black}
+            tintColor={colors.text}
           />
         }
       >
@@ -125,7 +115,7 @@ export default function MerchantOrdersScreen() {
             const isSelected = activeTab === tab;
             const count = getTabCount(tab);
             return (
-              <TouchableOpacity
+              <Pressable
                 key={tab}
                 onPress={() => setActiveTab(tab)}
                 activeOpacity={0.8}
@@ -134,40 +124,40 @@ export default function MerchantOrdersScreen() {
                   isSelected ? styles.tabButtonActive : styles.tabButtonInactive,
                 ]}
               >
-                <Text style={styles.tabText}>{tab.toUpperCase()}</Text>
+                <Text style={styles.tabText}>{tab}</Text>
                 <View
                   style={[
                     styles.tabCounter,
-                    { backgroundColor: isSelected ? BrutalColors.black : BrutalColors.yellow },
+                    { backgroundColor: isSelected ? colors.text : colors.accentSoft },
                   ]}
                 >
                   <Text
                     style={[
                       styles.tabCounterText,
-                      { color: isSelected ? BrutalColors.yellow : BrutalColors.black },
+                      { color: isSelected ? colors.accentSoft : colors.text },
                     ]}
                   >
                     {count}
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             );
           })}
         </View>
 
         {loading ? (
           <View style={styles.centerLoading}>
-            <ActivityIndicator size="large" color={BrutalColors.black} />
-            <Text style={styles.loadingText}>SYNCHRONIZING ORDER QUEUE...</Text>
+            <ActivityIndicator size="large" color={colors.text} />
+            <Text style={styles.loadingText}>Loading your orders…</Text>
           </View>
         ) : filteredOrders.length === 0 ? (
-          <BrutalCard bg={BrutalColors.white} style={styles.emptyCard}>
-            <MaterialIcons name="receipt-long" size={44} color={BrutalColors.black} />
-            <Text style={styles.emptyTitle}>NO {activeTab.toUpperCase()} ORDERS IN PIPELINE</Text>
+          <Card bg={colors.surface} style={styles.emptyCard}>
+            <MaterialIcons name="receipt-long" size={44} color={colors.text} />
+            <Text style={styles.emptyTitle}>No {activeTab.toLowerCase()} orders here yet</Text>
             <Text style={styles.emptySub}>
-              New incoming customer orders will appear automatically with sound alerts.
+              New orders will appear here as they arrive.
             </Text>
-          </BrutalCard>
+          </Card>
         ) : (
           <View style={{ gap: 14 }}>
             {filteredOrders.map((order) => {
@@ -175,19 +165,19 @@ export default function MerchantOrdersScreen() {
               const itemCount = order.items?.length || 1;
 
               return (
-                <BrutalCard key={order.id} bg={BrutalColors.white} style={styles.orderCard}>
-                  <TouchableOpacity
+                <Card key={order.id} bg={colors.surface} style={styles.orderCard}>
+                  <Pressable
                     activeOpacity={0.9}
                     onPress={() => router.push(`/(merchant)/orders/${order.id}`)}
                   >
                     <View style={styles.cardHeader}>
                       <View>
-                        <Text style={styles.orderTargetLabel}>DISPATCH TARGET</Text>
+                        <Text style={styles.orderTargetLabel}>Delivery address</Text>
                         <Text style={styles.orderIdText}>
                           #{order.id.slice(0, 8).toUpperCase()}
                         </Text>
                       </View>
-                      <BrutalBadge
+                      <Badge
                         label={order.status}
                         variant={
                           order.status === 'PENDING'
@@ -201,21 +191,21 @@ export default function MerchantOrdersScreen() {
 
                     <View style={styles.orderSpecsRow}>
                       <View style={styles.orderSpecBox}>
-                        <Text style={styles.orderSpecLabel}>ITEMS TO PACK</Text>
-                        <Text style={styles.orderSpecVal}>{itemCount} SKUs</Text>
+                        <Text style={styles.orderSpecLabel}>Items</Text>
+                        <Text style={styles.orderSpecVal}>{itemCount} Products</Text>
                       </View>
                       <View style={styles.orderSpecBox}>
-                        <Text style={styles.orderSpecLabel}>GROSS VALUE</Text>
+                        <Text style={styles.orderSpecLabel}>Total</Text>
                         <Text style={styles.orderSpecVal}>₹{order.total}</Text>
                       </View>
                       <View style={styles.orderSpecBox}>
-                        <Text style={styles.orderSpecLabel}>EST. SLA</Text>
-                        <Text style={styles.orderSpecVal}>15 MIN</Text>
+                        <Text style={styles.orderSpecLabel}>Status</Text>
+                        <Text style={styles.orderSpecVal}>Preparing</Text>
                       </View>
                     </View>
 
                     <View style={styles.addressStrip}>
-                      <Ionicons name="location-outline" size={14} color={BrutalColors.black} />
+                      <Ionicons name="location-outline" size={14} color={colors.text} />
                       <Text style={styles.addressText} numberOfLines={1}>
                         {order.deliveryAddress || 'Indiranagar Local Delivery Corridor'}
                       </Text>
@@ -223,17 +213,17 @@ export default function MerchantOrdersScreen() {
 
                     {/* Tap hint */}
                     <View style={styles.checklistHint}>
-                      <Ionicons name="checkbox-outline" size={14} color="#666" />
+                      <Ionicons name="checkbox-outline" size={14} color={colors.secondaryText} />
                       <Text style={styles.checklistHintText}>
-                        TAP CARD TO OPEN PACKING VERIFICATION CHECKLIST →
+                        View items and packing checklist
                       </Text>
                     </View>
 
                     {/* Immediate Status Progression Buttons */}
                     <View style={{ marginTop: 12 }}>
                       {(order.status === 'PENDING' || order.status === 'CONFIRMED') && (
-                        <BrutalButton
-                          title="ACCEPT & START PACKING →"
+                        <Button
+                          title="Accept order"
                           onPress={() => handleUpdateStatus(order.id, 'PREPARING')}
                           loading={isActioning}
                           variant="yellow"
@@ -243,8 +233,8 @@ export default function MerchantOrdersScreen() {
                       )}
 
                       {order.status === 'PREPARING' && (
-                        <BrutalButton
-                          title="MARK READY FOR RUNNER PICKUP ✓"
+                        <Button
+                          title="Ready for pickup"
                           onPress={() => handleUpdateStatus(order.id, 'READY_FOR_PICKUP')}
                           loading={isActioning}
                           variant="green"
@@ -254,8 +244,8 @@ export default function MerchantOrdersScreen() {
                       )}
 
                       {order.status === 'READY_FOR_PICKUP' && (
-                        <BrutalButton
-                          title="CONFIRM HANDOVER TO COURIER ✓"
+                        <Button
+                          title="Confirm handover"
                           onPress={() => handleUpdateStatus(order.id, 'PICKED_UP')}
                           loading={isActioning}
                           variant="black"
@@ -264,8 +254,8 @@ export default function MerchantOrdersScreen() {
                         />
                       )}
                     </View>
-                  </TouchableOpacity>
-                </BrutalCard>
+                  </Pressable>
+                </Card>
               );
             })}
           </View>
@@ -275,23 +265,23 @@ export default function MerchantOrdersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BrutalColors.canvas,
+    backgroundColor: colors.background,
   },
-  refreshIconBtn: {
-    width: 36,
-    height: 36,
-    backgroundColor: BrutalColors.white,
-    borderWidth: 2,
-    borderColor: BrutalColors.black,
+  refreshIconBtn: { borderRadius: 18,
+    width: 44,
+    height: 44,
+    backgroundColor: colors.surface,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
     alignItems: 'center',
     justifyContent: 'center',
-    ...BrutalShadow.sm,
+    ...Shadows.sm,
   },
   scrollContent: {
-    padding: 16,
+    padding: 24,
     paddingBottom: 40,
   },
   tabMatrix: {
@@ -299,37 +289,35 @@ const styles = StyleSheet.create({
     gap: 6,
     marginBottom: 16,
   },
-  tabButton: {
+  tabButton: { borderRadius: 18,
     flex: 1,
-    borderWidth: 2,
-    borderColor: BrutalColors.black,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
     paddingVertical: 8,
     alignItems: 'center',
     gap: 4,
   },
   tabButtonActive: {
-    backgroundColor: BrutalColors.yellow,
-    ...BrutalShadow.sm,
+    backgroundColor: colors.accentSoft,
+    ...Shadows.sm,
   },
   tabButtonInactive: {
-    backgroundColor: BrutalColors.white,
+    backgroundColor: colors.surface,
   },
   tabText: {
-    fontSize: 9,
-    fontWeight: '900',
-    color: BrutalColors.black,
-    fontFamily: 'monospace',
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.text,
   },
-  tabCounter: {
+  tabCounter: { borderRadius: 18,
     paddingHorizontal: 6,
     paddingVertical: 1,
-    borderWidth: 1,
-    borderColor: BrutalColors.black,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
   },
   tabCounterText: {
-    fontSize: 9,
-    fontWeight: '900',
-    fontFamily: 'monospace',
+    fontSize: 12,
+    fontWeight: '600',
   },
   centerLoading: {
     alignItems: 'center',
@@ -338,10 +326,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   loadingText: {
-    fontSize: 10,
-    fontWeight: '900',
-    fontFamily: 'monospace',
-    color: BrutalColors.black,
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.text,
   },
   emptyCard: {
     padding: 32,
@@ -350,18 +337,17 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   emptyTitle: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: BrutalColors.black,
-    fontFamily: 'monospace',
+    fontSize: 17,
+    fontWeight: '600',
+    color: colors.text,
     textAlign: 'center',
   },
   emptySub: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#666',
+    fontSize: 12,
+    fontWeight: '400',
+    color: colors.secondaryText,
     textAlign: 'center',
-    lineHeight: 16,
+    lineHeight: 20,
   },
   orderCard: {
     padding: 14,
@@ -373,15 +359,14 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   orderTargetLabel: {
-    fontSize: 9,
-    fontWeight: '900',
-    fontFamily: 'monospace',
-    color: '#777',
+    fontSize: 12,
+    fontWeight: '400',
+    color: colors.secondaryText,
   },
   orderIdText: {
     fontSize: 18,
-    fontWeight: '900',
-    color: BrutalColors.black,
+    fontWeight: '600',
+    color: colors.text,
     marginTop: 1,
   },
   orderSpecsRow: {
@@ -389,38 +374,37 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 12,
   },
-  orderSpecBox: {
+  orderSpecBox: { borderRadius: 18,
     flex: 1,
-    backgroundColor: BrutalColors.canvas,
-    borderWidth: 1.5,
-    borderColor: BrutalColors.black,
+    backgroundColor: colors.background,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
     padding: 8,
   },
   orderSpecLabel: {
-    fontSize: 8,
-    fontWeight: '900',
-    fontFamily: 'monospace',
-    color: '#666',
+    fontSize: 12,
+    fontWeight: '400',
+    color: colors.secondaryText,
   },
   orderSpecVal: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: BrutalColors.black,
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.text,
     marginTop: 2,
   },
-  addressStrip: {
+  addressStrip: { borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#F8F8F6',
+    backgroundColor: colors.subtle,
     padding: 8,
-    borderWidth: 1.5,
-    borderColor: BrutalColors.black,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
   },
   addressText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: BrutalColors.black,
+    fontSize: 12,
+    fontWeight: '500',
+    color: colors.text,
     flex: 1,
   },
   checklistHint: {
@@ -431,9 +415,8 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   checklistHintText: {
-    fontSize: 9,
-    fontWeight: '900',
-    fontFamily: 'monospace',
-    color: '#666',
+    fontSize: 12,
+    fontWeight: '400',
+    color: colors.secondaryText,
   },
 });

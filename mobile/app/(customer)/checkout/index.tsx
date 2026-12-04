@@ -1,29 +1,23 @@
+import { Text, TextInput, Pressable } from '@/components/ui';
+import { useAppTheme } from '@/providers/theme-provider';
 import {
-  BrutalBadge,
-  BrutalButton,
-  BrutalCard,
-  BrutalHeader,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+  Badge,
+  Button,
+  Card,
+  Header,
+} from '@/components/ui';
+import { Shadows, type AppColors } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
 import type * as Models from '@/types';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function CheckoutScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { promo } = useLocalSearchParams();
   const [instructions, setInstructions] = useState('');
@@ -80,11 +74,11 @@ export default function CheckoutScreen() {
 
   const handlePlaceOrder = async () => {
     if (!cart?.items || cart.items.length === 0) {
-      Alert.alert('Empty Cart', 'Your manifest has no items.');
+      Alert.alert('Empty Cart', "Your bag is empty.");
       return;
     }
     if (!selectedAddressId) {
-      Alert.alert('Coordinates Required', 'Please select or add a delivery address to proceed.');
+      Alert.alert("Delivery address needed", 'Please select or add a delivery address to proceed.');
       return;
     }
 
@@ -126,10 +120,10 @@ export default function CheckoutScreen() {
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: BrutalColors.bg,
+          backgroundColor: colors.background,
         }}
       >
-        <ActivityIndicator size="large" color={BrutalColors.black} />
+        <ActivityIndicator size="large" color={colors.text} />
       </View>
     );
   }
@@ -142,17 +136,16 @@ export default function CheckoutScreen() {
   const finalTotal = Math.max(0, total - promoDiscount);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: BrutalColors.bg }} edges={['top']}>
-      <BrutalTelemetryStrip text="⚡ DIRECT DISPATCH ROUTING · 12-MIN SLA" />
-      <BrutalHeader title="Order Checkout" subtitle="Delivery & Settlement" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+      <Header title="Checkout" subtitle="The last little details" />
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 24, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
       >
         {/* 1. Destination Coordinates Card */}
-        <BrutalCard style={{ padding: 16, marginBottom: 16 }}>
+        <Card style={{ padding: 16, marginBottom: 16 }}>
           <View
             style={{
               flexDirection: 'row',
@@ -165,41 +158,39 @@ export default function CheckoutScreen() {
               <MaterialIcons
                 name="location-on"
                 size={18}
-                color={BrutalColors.black}
+                color={colors.text}
                 style={{ marginRight: 4 }}
               />
               <Text
                 style={{
-                  fontSize: 13,
-                  fontWeight: '900',
-                  textTransform: 'uppercase',
-                  color: BrutalColors.black,
+                  fontSize: 15,
+                  fontWeight: '600',
+                  color: colors.text,
                 }}
               >
-                1. Delivery Coordinates
+                Delivery address
               </Text>
             </View>
-            <TouchableOpacity onPress={() => router.push('/(customer)/addresses')}>
+            <Pressable onPress={() => router.push('/(customer)/addresses')}>
               <Text
                 style={{
-                  fontSize: 11,
-                  fontWeight: '800',
-                  textTransform: 'uppercase',
+                  fontSize: 12,
+                  fontWeight: '600',
                   textDecorationLine: 'underline',
-                  color: BrutalColors.black,
+                  color: colors.text,
                 }}
               >
-                Change →
+                Change
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           {selectedAddr ? (
             <View
-              style={{
-                backgroundColor: BrutalColors.subtle,
-                borderWidth: 1.5,
-                borderColor: BrutalColors.black,
+              style={{ borderRadius: 18,
+                backgroundColor: colors.subtle,
+                borderWidth: 0.5,
+                borderColor: colors.separator,
                 padding: 12,
               }}
             >
@@ -213,97 +204,93 @@ export default function CheckoutScreen() {
               >
                 <Text
                   style={{
-                    fontSize: 13,
-                    fontWeight: '900',
-                    textTransform: 'uppercase',
-                    color: BrutalColors.black,
+                    fontSize: 15,
+                    fontWeight: '600',
+                    color: colors.text,
                   }}
                 >
                   {selectedAddr.label || 'Home'}
                 </Text>
-                <BrutalBadge label="PRIMARY" variant="green" />
+                <Badge label="Default" variant="green" />
               </View>
-              <Text style={{ fontSize: 12, fontWeight: '600', color: '#222' }}>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: colors.secondaryText }}>
                 {selectedAddr.addressLine1}
               </Text>
-              <Text style={{ fontSize: 11, color: '#666', marginTop: 2 }}>
+              <Text style={{ fontSize: 12, color: colors.secondaryText, marginTop: 2 }}>
                 {selectedAddr.city}, {selectedAddr.pincode || 'Bengaluru'}
               </Text>
             </View>
           ) : (
-            <TouchableOpacity
+            <Pressable
               onPress={() => router.push('/(customer)/addresses')}
-              style={{
-                borderWidth: 2,
+              style={{ borderRadius: 18,
+                borderWidth: 0.5,
                 borderStyle: 'dashed',
-                borderColor: BrutalColors.black,
+                borderColor: colors.separator,
                 padding: 14,
                 alignItems: 'center',
-                backgroundColor: '#FFFFFF',
+                backgroundColor: colors.surface,
               }}
             >
               <Text
                 style={{
-                  fontWeight: '900',
-                  fontSize: 12,
-                  textTransform: 'uppercase',
-                  color: BrutalColors.black,
+                  fontWeight: '600',
+                  fontSize: 14,
+                  color: colors.text,
                 }}
               >
-                + Add Delivery Coordinates
+                Add delivery address
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           )}
 
           {/* Delivery Note */}
           <View style={{ marginTop: 12 }}>
             <Text
               style={{
-                fontSize: 10,
-                fontWeight: '900',
-                textTransform: 'uppercase',
-                color: '#666',
+                fontSize: 12,
+                fontWeight: '600',
+                color: colors.secondaryText,
                 marginBottom: 4,
               }}
             >
-              Rider Gate Note (Optional):
+              Delivery instructions (optional)
             </Text>
             <TextInput
               value={instructions}
               onChangeText={setInstructions}
               placeholder="e.g. Leave package with front desk / dial intercom 402"
-              placeholderTextColor="#888"
-              style={{
-                borderWidth: 1.5,
-                borderColor: BrutalColors.black,
-                backgroundColor: '#FFFFFF',
+              placeholderTextColor={colors.tertiaryText}
+              style={{ borderRadius: 18,
+                borderWidth: 0.5,
+                borderColor: colors.separator,
+                backgroundColor: colors.surface,
                 paddingHorizontal: 10,
                 paddingVertical: 8,
-                fontSize: 12,
-                color: BrutalColors.black,
+                fontSize: 14,
+                color: colors.text,
               }}
             />
           </View>
-        </BrutalCard>
+        </Card>
 
         {/* 2. Payment Protocol Card */}
-        <BrutalCard style={{ padding: 16, marginBottom: 16 }}>
+        <Card style={{ padding: 16, marginBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
             <MaterialIcons
               name="payment"
               size={18}
-              color={BrutalColors.black}
+              color={colors.text}
               style={{ marginRight: 4 }}
             />
             <Text
               style={{
-                fontSize: 13,
-                fontWeight: '900',
-                textTransform: 'uppercase',
-                color: BrutalColors.black,
+                fontSize: 15,
+                fontWeight: '600',
+                color: colors.text,
               }}
             >
-              2. Settlement Method
+              Pay your way
             </Text>
           </View>
 
@@ -327,18 +314,18 @@ export default function CheckoutScreen() {
             ].map((method) => {
               const isSelected = paymentMethod === method.id;
               return (
-                <TouchableOpacity
+                <Pressable
                   key={method.id}
                   onPress={() => setPaymentMethod(method.id as typeof paymentMethod)}
                   activeOpacity={0.8}
                   style={[
-                    {
-                      borderWidth: 2,
-                      borderColor: BrutalColors.black,
-                      backgroundColor: isSelected ? BrutalColors.yellow : BrutalColors.white,
+                    { borderRadius: 18,
+                      borderWidth: 0.5,
+                      borderColor: colors.separator,
+                      backgroundColor: isSelected ? colors.accentSoft : colors.surface,
                       padding: 12,
                     },
-                    isSelected ? BrutalShadow.sm : {},
+                    isSelected ? Shadows.sm : undefined,
                   ]}
                 >
                   <View
@@ -350,79 +337,77 @@ export default function CheckoutScreen() {
                   >
                     <Text
                       style={{
-                        fontSize: 13,
-                        fontWeight: '900',
-                        textTransform: 'uppercase',
-                        color: BrutalColors.black,
+                        fontSize: 15,
+                        fontWeight: '600',
+                        color: colors.text,
                       }}
                     >
                       {method.title}
                     </Text>
                     {isSelected && (
-                      <MaterialIcons name="check-circle" size={18} color={BrutalColors.black} />
+                      <MaterialIcons name="check-circle" size={18} color={colors.text} />
                     )}
                   </View>
-                  <Text style={{ fontSize: 10, fontWeight: '600', color: '#444', marginTop: 2 }}>
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: colors.secondaryText, marginTop: 2 }}>
                     {method.desc}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               );
             })}
           </View>
-        </BrutalCard>
+        </Card>
 
         {/* 3. Order Final Ledger */}
-        <BrutalCard style={{ padding: 16, marginBottom: 20 }}>
+        <Card style={{ padding: 16, marginBottom: 20 }}>
           <Text
             style={{
-              fontSize: 13,
-              fontWeight: '900',
-              textTransform: 'uppercase',
-              color: BrutalColors.black,
+              fontSize: 15,
+              fontWeight: '600',
+              color: colors.text,
               marginBottom: 10,
             }}
           >
-            3. Final Order Ledger
+            Order summary
           </Text>
 
           <View
             style={{
               gap: 6,
-              borderBottomWidth: 2,
-              borderBottomColor: BrutalColors.black,
+              borderBottomWidth: 0.5,
+              borderBottomColor: colors.separator,
               paddingBottom: 10,
             }}
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: '#666' }}>
-                Manifest Items ({cart?.items?.length || 0})
+              <Text style={{ fontSize: 14, fontWeight: '500', color: colors.secondaryText }}>
+                Items ({cart?.items?.length || 0})
               </Text>
-              <Text style={{ fontSize: 12, fontWeight: '900', color: BrutalColors.black }}>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>
                 ₹{subtotal.toFixed(0)}
               </Text>
             </View>
 
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: '#666' }}>
-                Expedited Delivery Corridor
+              <Text style={{ fontSize: 14, fontWeight: '500', color: colors.secondaryText }}>
+                Delivery
               </Text>
               <Text
                 style={{
-                  fontSize: 12,
-                  fontWeight: '900',
-                  color: deliveryFee === 0 ? '#008855' : BrutalColors.black,
+                  fontSize: 14,
+                  fontWeight: '600',
+                  color: deliveryFee === 0 ? colors.accent : colors.text,
                 }}
               >
-                {deliveryFee === 0 ? 'FREE' : `₹${deliveryFee.toFixed(0)}`}
+                {deliveryFee === 0 ? "Free" : `₹${deliveryFee.toFixed(0)}`}
               </Text>
             </View>
 
             {tax > 0 && (
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Text style={{ fontSize: 12, fontWeight: '700', color: '#666' }}>
-                  Taxes & Regulatory Fee
+                <Text style={{ fontSize: 14, fontWeight: '500', color: colors.secondaryText }}>
+                  Taxes & fees
                 </Text>
-                <Text style={{ fontSize: 12, fontWeight: '900', color: BrutalColors.black }}>
+                <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>
                   ₹{tax.toFixed(0)}
                 </Text>
               </View>
@@ -430,10 +415,10 @@ export default function CheckoutScreen() {
 
             {promoDiscount > 0 && (
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Text style={{ fontSize: 12, fontWeight: '700', color: '#008855' }}>
-                  Voucher Discount ({promoCode})
+                <Text style={{ fontSize: 14, fontWeight: '500', color: colors.accent }}>
+                  Promo savings ({promoCode})
                 </Text>
-                <Text style={{ fontSize: 12, fontWeight: '900', color: '#008855' }}>
+                <Text style={{ fontSize: 14, fontWeight: '600', color: colors.accent }}>
                   -₹{promoDiscount.toFixed(0)}
                 </Text>
               </View>
@@ -450,24 +435,23 @@ export default function CheckoutScreen() {
           >
             <Text
               style={{
-                fontSize: 15,
-                fontWeight: '900',
-                textTransform: 'uppercase',
-                color: BrutalColors.black,
+                fontSize: 17,
+                fontWeight: '600',
+                color: colors.text,
               }}
             >
-              Gross Authorization
+              Total
             </Text>
-            <Text style={{ fontSize: 24, fontWeight: '900', color: BrutalColors.black }}>
+            <Text style={{ fontSize: 24, fontWeight: '600', color: colors.text }}>
               ₹{finalTotal.toFixed(0)}
             </Text>
           </View>
 
-          <BrutalButton
+          <Button
             title={
               submitting
-                ? 'AUTHORIZING DISPATCH...'
-                : `AUTHORIZE ₹${finalTotal.toFixed(0)} DISPATCH →`
+                ? "Placing order…"
+                : `Place order · ₹${finalTotal.toFixed(0)}`
             }
             onPress={handlePlaceOrder}
             loading={submitting}
@@ -476,7 +460,7 @@ export default function CheckoutScreen() {
             fullWidth
             style={{ marginTop: 16 }}
           />
-        </BrutalCard>
+        </Card>
       </ScrollView>
     </SafeAreaView>
   );

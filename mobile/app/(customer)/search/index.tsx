@@ -1,22 +1,17 @@
-import { BrutalCard, BrutalTelemetryStrip } from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+import { Text, TextInput, Pressable } from '@/components/ui';
+import { useAppTheme } from '@/providers/theme-provider';
+import { Card } from '@/components/ui';
+import { Shadows, type AppColors } from '@/constants/theme';
 import { api } from '@/lib/api';
 import type * as Models from '@/types';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Image, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function SearchIndexScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [products, setProducts] = useState<Models.Product[]>([]);
@@ -91,15 +86,14 @@ export default function SearchIndexScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: BrutalColors.bg }} edges={['top']}>
-      <BrutalTelemetryStrip text="⚡ RADAR SEARCH · INSTANT HYPERLOCAL DISCOVERY" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
 
       {/* Header with Search Bar */}
       <View
         style={{
-          backgroundColor: BrutalColors.white,
-          borderBottomWidth: 2,
-          borderBottomColor: BrutalColors.black,
+          backgroundColor: colors.surface,
+          borderBottomWidth: 0.5,
+          borderBottomColor: colors.separator,
           paddingHorizontal: 16,
           paddingVertical: 10,
           flexDirection: 'row',
@@ -107,96 +101,95 @@ export default function SearchIndexScreen() {
           gap: 10,
         }}
       >
-        <TouchableOpacity
+        <Pressable accessibilityLabel="Go back"
           onPress={() => router.back()}
           activeOpacity={0.8}
           style={[
-            {
+            { borderRadius: 18,
               width: 36,
               height: 36,
-              backgroundColor: BrutalColors.yellow,
-              borderWidth: 2,
-              borderColor: BrutalColors.black,
+              backgroundColor: colors.accentSoft,
+              borderWidth: 0.5,
+              borderColor: colors.separator,
               alignItems: 'center',
               justifyContent: 'center',
             },
-            BrutalShadow.sm,
+            Shadows.sm,
           ]}
         >
-          <MaterialIcons name="arrow-back" size={20} color={BrutalColors.black} />
-        </TouchableOpacity>
+          <MaterialIcons name="arrow-back" size={20} color={colors.text} />
+        </Pressable>
 
         <View
           style={[
-            {
+            { borderRadius: 18,
               flex: 1,
               flexDirection: 'row',
               alignItems: 'center',
-              backgroundColor: '#FFFFFF',
-              borderWidth: 2,
-              borderColor: BrutalColors.black,
+              backgroundColor: colors.surface,
+              borderWidth: 0.5,
+              borderColor: colors.separator,
               paddingHorizontal: 10,
               height: 40,
             },
-            BrutalShadow.sm,
+            Shadows.sm,
           ]}
         >
-          <MaterialIcons name="search" size={18} color={BrutalColors.black} />
+          <MaterialIcons name="search" size={18} color={colors.text} />
           <TextInput
             value={searchQuery}
             onChangeText={(text) => {
               setSearchQuery(text);
               executeSearch(text);
             }}
-            placeholder="SEARCH CORRIDOR INVENTORY..."
-            placeholderTextColor="#888888"
+            placeholder="Search products and shops…"
+            placeholderTextColor={colors.tertiaryText}
             autoFocus
             style={{
               flex: 1,
               marginLeft: 8,
-              fontSize: 12,
-              fontWeight: '700',
-              textTransform: 'uppercase',
-              color: BrutalColors.black,
+              fontSize: 14,
+              fontWeight: '500',
+              color: colors.text,
             }}
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity
+            <Pressable accessibilityLabel="Close"
               onPress={() => {
                 setSearchQuery('');
                 executeSearch('');
               }}
             >
-              <MaterialIcons name="close" size={16} color={BrutalColors.black} />
-            </TouchableOpacity>
+              <MaterialIcons name="close" size={16} color={colors.text} />
+            </Pressable>
           )}
         </View>
 
-        <TouchableOpacity
+        <Pressable
           onPress={() => router.push('/(customer)/cart')}
           activeOpacity={0.8}
           style={[
-            {
+            { borderRadius: 18,
               width: 36,
               height: 36,
-              backgroundColor: BrutalColors.white,
-              borderWidth: 2,
-              borderColor: BrutalColors.black,
+              backgroundColor: colors.surface,
+              borderWidth: 0.5,
+              borderColor: colors.separator,
               alignItems: 'center',
               justifyContent: 'center',
               position: 'relative',
             },
-            BrutalShadow.sm,
+            Shadows.sm,
           ]}
         >
-          <MaterialIcons name="shopping-bag" size={18} color={BrutalColors.black} />
+          <MaterialIcons name="shopping-bag" size={18} color={colors.text} />
           {cartCount > 0 && (
             <View
               style={{
                 position: 'absolute',
                 top: -5,
                 right: -5,
-                backgroundColor: BrutalColors.black,
+                backgroundColor: colors.text,
                 minWidth: 16,
                 height: 16,
                 alignItems: 'center',
@@ -204,12 +197,12 @@ export default function SearchIndexScreen() {
                 paddingHorizontal: 2,
               }}
             >
-              <Text style={{ color: BrutalColors.yellow, fontSize: 9, fontWeight: '900' }}>
+              <Text style={{ color: colors.accentSoft, fontSize: 12, fontWeight: '600' }}>
                 {cartCount}
               </Text>
             </View>
           )}
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       <ScrollView
@@ -218,7 +211,7 @@ export default function SearchIndexScreen() {
         showsVerticalScrollIndicator={false}
       >
         {loading ? (
-          <ActivityIndicator size="large" color={BrutalColors.black} style={{ marginTop: 40 }} />
+          <ActivityIndicator size="large" color={colors.text} style={{ marginTop: 40 }} />
         ) : (
           <>
             {/* Matching Stores */}
@@ -226,14 +219,13 @@ export default function SearchIndexScreen() {
               <View style={{ marginBottom: 20 }}>
                 <Text
                   style={{
-                    fontSize: 14,
-                    fontWeight: '900',
-                    textTransform: 'uppercase',
-                    color: BrutalColors.black,
+                    fontSize: 16,
+                    fontWeight: '600',
+                    color: colors.text,
                     marginBottom: 10,
                   }}
                 >
-                  Nearby Micro-Hubs ({stores.length})
+                  Nearby stores ({stores.length})
                 </Text>
 
                 <ScrollView
@@ -242,20 +234,20 @@ export default function SearchIndexScreen() {
                   style={{ marginHorizontal: -16, paddingHorizontal: 16 }}
                 >
                   {stores.map((store) => (
-                    <TouchableOpacity
+                    <Pressable
                       key={store.id}
                       activeOpacity={0.9}
                       onPress={() => router.push(`/(customer)/stores/${store.id}`)}
                       style={[
-                        {
+                        { borderRadius: 18,
                           width: 170,
-                          backgroundColor: BrutalColors.white,
-                          borderWidth: 2,
-                          borderColor: BrutalColors.black,
+                          backgroundColor: colors.surface,
+                          borderWidth: 0.5,
+                          borderColor: colors.separator,
                           padding: 10,
                           marginRight: 10,
                         },
-                        BrutalShadow.sm,
+                        Shadows.sm,
                       ]}
                     >
                       <Image
@@ -265,29 +257,28 @@ export default function SearchIndexScreen() {
                             store.imageUrl ||
                             'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=300',
                         }}
-                        style={{
+                        style={{ borderRadius: 18,
                           width: '100%',
                           height: 80,
-                          borderWidth: 1.5,
-                          borderColor: BrutalColors.black,
+                          borderWidth: 0.5,
+                          borderColor: colors.separator,
                           marginBottom: 8,
                         }}
                       />
                       <Text
                         style={{
-                          fontSize: 12,
-                          fontWeight: '900',
-                          textTransform: 'uppercase',
-                          color: BrutalColors.black,
+                          fontSize: 14,
+                          fontWeight: '600',
+                          color: colors.text,
                         }}
                         numberOfLines={1}
                       >
                         {store.name}
                       </Text>
-                      <Text style={{ fontSize: 10, color: '#666', marginTop: 1 }}>
+                      <Text style={{ fontSize: 12, color: colors.secondaryText, marginTop: 1 }}>
                         12-18 mins · ₹0 Del
                       </Text>
-                    </TouchableOpacity>
+                    </Pressable>
                   ))}
                 </ScrollView>
               </View>
@@ -297,33 +288,31 @@ export default function SearchIndexScreen() {
             <View>
               <Text
                 style={{
-                  fontSize: 14,
-                  fontWeight: '900',
-                  textTransform: 'uppercase',
-                  color: BrutalColors.black,
+                  fontSize: 16,
+                  fontWeight: '600',
+                  color: colors.text,
                   marginBottom: 10,
                 }}
               >
-                Discovered Products ({products.length})
+                Products ({products.length})
               </Text>
 
               {products.length === 0 ? (
-                <BrutalCard style={{ padding: 24, alignItems: 'center' }}>
-                  <MaterialIcons name="search-off" size={40} color={BrutalColors.black} />
+                <Card style={{ padding: 24, alignItems: 'center' }}>
+                  <MaterialIcons name="search-off" size={40} color={colors.text} />
                   <Text
                     style={{
-                      fontSize: 13,
-                      fontWeight: '900',
-                      textTransform: 'uppercase',
+                      fontSize: 15,
+                      fontWeight: '600',
                       marginTop: 8,
                     }}
                   >
-                    Zero Matches in Corridor
+                    Nothing here just yet
                   </Text>
-                  <Text style={{ fontSize: 11, color: '#666', textAlign: 'center', marginTop: 2 }}>
+                  <Text style={{ fontSize: 12, color: colors.secondaryText, textAlign: 'center', marginTop: 2 }}>
                     Try searching for groceries, dairy, or fresh produce keywords.
                   </Text>
-                </BrutalCard>
+                </Card>
               ) : (
                 <View
                   style={{
@@ -334,7 +323,7 @@ export default function SearchIndexScreen() {
                   }}
                 >
                   {products.map((product) => (
-                    <BrutalCard
+                    <Card
                       key={product.id}
                       style={{
                         width: '48%',
@@ -342,15 +331,15 @@ export default function SearchIndexScreen() {
                         justifyContent: 'space-between',
                       }}
                     >
-                      <TouchableOpacity
+                      <Pressable
                         activeOpacity={0.9}
                         onPress={() => router.push(`/(customer)/products/${product.id}`)}
                       >
                         <View
                           style={{
                             height: 100,
-                            borderBottomWidth: 2,
-                            borderBottomColor: BrutalColors.black,
+                            borderBottomWidth: 0.5,
+                            borderBottomColor: colors.separator,
                           }}
                         >
                           <Image
@@ -366,63 +355,61 @@ export default function SearchIndexScreen() {
                         <View style={{ padding: 10 }}>
                           <Text
                             style={{
-                              fontSize: 12,
-                              fontWeight: '900',
-                              textTransform: 'uppercase',
-                              color: BrutalColors.black,
+                              fontSize: 14,
+                              fontWeight: '600',
+                              color: colors.text,
                             }}
                             numberOfLines={1}
                           >
                             {product.name}
                           </Text>
                           <Text
-                            style={{ fontSize: 10, fontWeight: '700', color: '#666', marginTop: 1 }}
+                            style={{ fontSize: 12, fontWeight: '500', color: colors.secondaryText, marginTop: 1 }}
                             numberOfLines={1}
                           >
                             Per {product.unit || product.weight || 'pack'}
                           </Text>
                           <Text
                             style={{
-                              fontSize: 15,
-                              fontWeight: '900',
-                              color: BrutalColors.black,
+                              fontSize: 17,
+                              fontWeight: '600',
+                              color: colors.text,
                               marginTop: 4,
                             }}
                           >
                             ₹{Number(product.sellingPrice || 0).toFixed(0)}
                           </Text>
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
 
                       <View style={{ paddingHorizontal: 10, paddingBottom: 10 }}>
-                        <TouchableOpacity
+                        <Pressable
                           onPress={() => handleAddToCart(product)}
                           disabled={addingId === product.id}
                           activeOpacity={0.8}
                           style={[
-                            {
-                              backgroundColor: BrutalColors.yellow,
-                              borderWidth: 2,
-                              borderColor: BrutalColors.black,
+                            { borderRadius: 18,
+                              backgroundColor: colors.accentSoft,
+                              borderWidth: 0.5,
+                              borderColor: colors.separator,
                               paddingVertical: 7,
                               alignItems: 'center',
                               justifyContent: 'center',
                               flexDirection: 'row',
                             },
-                            BrutalShadow.sm,
+                            Shadows.sm,
                           ]}
                         >
                           {addingId === product.id ? (
-                            <ActivityIndicator size="small" color={BrutalColors.black} />
+                            <ActivityIndicator size="small" color={colors.text} />
                           ) : (
                             <>
-                              <MaterialIcons name="add" size={14} color={BrutalColors.black} />
+                              <MaterialIcons name="add" size={14} color={colors.text} />
                               <Text
                                 style={{
-                                  fontSize: 10,
-                                  fontWeight: '900',
-                                  textTransform: 'uppercase',
-                                  color: BrutalColors.black,
+                                  fontSize: 12,
+                                  fontWeight: '600',
+                                  color: colors.text,
                                   marginLeft: 2,
                                 }}
                               >
@@ -430,9 +417,9 @@ export default function SearchIndexScreen() {
                               </Text>
                             </>
                           )}
-                        </TouchableOpacity>
+                        </Pressable>
                       </View>
-                    </BrutalCard>
+                    </Card>
                   ))}
                 </View>
               )}
@@ -444,63 +431,61 @@ export default function SearchIndexScreen() {
       {/* Floating Tote Bar */}
       {cartCount > 0 && (
         <View style={{ position: 'absolute', bottom: 16, left: 16, right: 16 }}>
-          <TouchableOpacity
+          <Pressable
             activeOpacity={0.9}
             onPress={() => router.push('/(customer)/cart')}
             style={[
-              {
-                backgroundColor: BrutalColors.yellow,
-                borderWidth: 2,
-                borderColor: BrutalColors.black,
+              { borderRadius: 18,
+                backgroundColor: colors.accentSoft,
+                borderWidth: 0.5,
+                borderColor: colors.separator,
                 paddingVertical: 10,
                 paddingHorizontal: 14,
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
               },
-              BrutalShadow.md,
+              Shadows.md,
             ]}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <View
                 style={{
-                  backgroundColor: BrutalColors.black,
+                  backgroundColor: colors.text,
                   paddingHorizontal: 8,
                   paddingVertical: 2,
                   marginRight: 8,
                 }}
               >
-                <Text style={{ color: BrutalColors.yellow, fontWeight: '900', fontSize: 11 }}>
-                  {cartCount} ITEMS
+                <Text style={{ color: colors.accentSoft, fontWeight: '600', fontSize: 12 }}>
+                  {cartCount} items
                 </Text>
               </View>
               <Text
                 style={{
-                  fontWeight: '900',
-                  fontSize: 11,
-                  textTransform: 'uppercase',
-                  color: BrutalColors.black,
+                  fontWeight: '600',
+                  fontSize: 12,
+                  color: colors.text,
                 }}
               >
-                ORDER TOTE
+                Your bag
               </Text>
             </View>
 
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text
                 style={{
-                  fontWeight: '900',
-                  fontSize: 11,
-                  textTransform: 'uppercase',
-                  color: BrutalColors.black,
+                  fontWeight: '600',
+                  fontSize: 12,
+                  color: colors.text,
                   marginRight: 4,
                 }}
               >
                 Review
               </Text>
-              <MaterialIcons name="arrow-forward" size={15} color={BrutalColors.black} />
+              <MaterialIcons name="arrow-forward" size={15} color={colors.text} />
             </View>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       )}
     </SafeAreaView>

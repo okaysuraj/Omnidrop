@@ -1,28 +1,19 @@
+import { Text, Pressable } from '@/components/ui';
+import { useAppTheme, useThemedStyles } from '@/providers/theme-provider';
 import {
-  BrutalBadge,
-  BrutalButton,
-  BrutalCard,
-  BrutalHeader,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+  Badge,
+  Button,
+  Card,
+  Header,
+} from '@/components/ui';
+import { Shadows, type AppColors } from '@/constants/theme';
 import { api } from '@/lib/api';
 import type * as Models from '@/types';
 import { Ionicons } from '@expo/vector-icons';
 import Checkbox from 'expo-checkbox';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 interface PackingItem {
@@ -35,6 +26,8 @@ interface PackingItem {
 }
 
 export default function PackingStatusScreen() {
+  const { colors } = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { id } = useLocalSearchParams();
   const orderId = id as string;
@@ -102,24 +95,20 @@ export default function PackingStatusScreen() {
   if (loading) {
     return (
       <View style={styles.centerLoading}>
-        <ActivityIndicator size="large" color={BrutalColors.black} />
-        <Text style={styles.loadingText}>LOADING ORDER MANIFEST...</Text>
+        <ActivityIndicator size="large" color={colors.text} />
+        <Text style={styles.loadingText}>Loading order details…</Text>
       </View>
     );
   }
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <BrutalTelemetryStrip
-        left="OMNIDROP // FULFILLMENT STATION"
-        right={`PKG #${orderId?.slice(0, 8).toUpperCase()}`}
-      />
 
-      <BrutalHeader
-        title="PACK MANIFEST"
+      <Header
+        title="Prepare order"
         onBack={() => router.back()}
         rightAction={
-          <BrutalBadge
+          <Badge
             label={order?.status || 'PACKING'}
             variant={order?.status === 'READY_FOR_PICKUP' ? 'green' : 'yellow'}
           />
@@ -128,24 +117,24 @@ export default function PackingStatusScreen() {
 
       <ScrollView style={styles.mainContent} contentContainerStyle={styles.mainContentContainer}>
         {/* Order Header Card */}
-        <BrutalCard bg={BrutalColors.white} style={{ marginBottom: 16 }}>
+        <Card bg={colors.surface} style={{ marginBottom: 16 }}>
           <View style={styles.orderTopRow}>
             <View>
-              <Text style={styles.orderLabel}>DISPATCH TARGET</Text>
+              <Text style={styles.orderLabel}>Delivery address</Text>
               <Text style={styles.orderIdText}>#{orderId?.slice(0, 10).toUpperCase()}</Text>
             </View>
             <View style={styles.timerBadge}>
-              <Ionicons name="time-outline" size={14} color={BrutalColors.black} />
-              <Text style={styles.timerText}>SLA: 15 MIN</Text>
+              <Ionicons name="time-outline" size={14} color={colors.text} />
+              <Text style={styles.timerText}>Packing checklist</Text>
             </View>
           </View>
 
           {/* Packing Progress Bar */}
           <View style={styles.progressContainer}>
             <View style={styles.progressHeader}>
-              <Text style={styles.progressLabel}>PACKING PROGRESS</Text>
+              <Text style={styles.progressLabel}>Packing progress</Text>
               <Text style={styles.progressCount}>
-                {packedCount} OF {totalCount} LOADED
+                {packedCount} of {totalCount} packed
               </Text>
             </View>
             <View style={styles.progressBarTrack}>
@@ -156,15 +145,15 @@ export default function PackingStatusScreen() {
           {/* Toggle ready switch */}
           <View style={styles.toggleRow}>
             <View style={{ flex: 1, paddingRight: 10 }}>
-              <Text style={styles.toggleTitle}>SEAL TOTE FOR RUNNER PICKUP</Text>
+              <Text style={styles.toggleTitle}>Ready for pickup</Text>
               <Text style={styles.toggleSubtitle}>
-                Alerts courier flight radar that package is staged
+                Let your delivery partner know this order is ready
               </Text>
             </View>
             <Switch
-              trackColor={{ false: '#E2E2DC', true: BrutalColors.terminalGreen }}
-              thumbColor={BrutalColors.black}
-              ios_backgroundColor="#E2E2DC"
+              trackColor={{ false: colors.separator, true: colors.success }}
+              thumbColor={colors.text}
+              ios_backgroundColor={colors.separator}
               onValueChange={(val) => {
                 if (val && allPacked) handleMarkReady();
               }}
@@ -172,32 +161,32 @@ export default function PackingStatusScreen() {
               disabled={!allPacked || order?.status === 'READY_FOR_PICKUP' || actionLoading}
             />
           </View>
-        </BrutalCard>
+        </Card>
 
         {/* Verification Checklist Card */}
-        <BrutalCard bg={BrutalColors.white} style={{ marginBottom: 20 }}>
+        <Card bg={colors.surface} style={{ marginBottom: 20 }}>
           <View style={styles.checklistHeader}>
             <View>
-              <Text style={styles.sectionHeaderTitle}>VERIFICATION CHECKLIST</Text>
-              <Text style={styles.sectionSubtitle}>CONFIRM PHYSICALLY LOADED SKUs</Text>
+              <Text style={styles.sectionHeaderTitle}>Packing checklist</Text>
+              <Text style={styles.sectionSubtitle}>Check each item as you pack it</Text>
             </View>
             {!allPacked && totalCount > 0 && (
-              <TouchableOpacity
+              <Pressable
                 onPress={packAllItems}
                 activeOpacity={0.8}
                 style={styles.packAllBtn}
               >
-                <Text style={styles.packAllBtnText}>PACK ALL</Text>
-              </TouchableOpacity>
+                <Text style={styles.packAllBtnText}>Select all</Text>
+              </Pressable>
             )}
-            {allPacked && <BrutalBadge label="VERIFIED 100%" variant="green" />}
+            {allPacked && <Badge label="All packed" variant="green" />}
           </View>
 
           <View style={{ gap: 10 }}>
             {items.map((item) => {
               const isItemPacked = item.packed;
               return (
-                <TouchableOpacity
+                <Pressable
                   key={item.id}
                   style={[styles.itemCard, isItemPacked && styles.itemCardPacked]}
                   onPress={() => toggleItemPacked(item.id)}
@@ -207,7 +196,7 @@ export default function PackingStatusScreen() {
                     <Checkbox
                       value={isItemPacked}
                       onValueChange={() => toggleItemPacked(item.id)}
-                      color={isItemPacked ? BrutalColors.black : undefined}
+                      color={isItemPacked ? colors.text : undefined}
                       style={styles.checkbox}
                     />
                   </View>
@@ -220,7 +209,7 @@ export default function PackingStatusScreen() {
                         resizeMode="cover"
                       />
                     ) : (
-                      <Ionicons name="cube-outline" size={24} color={BrutalColors.black} />
+                      <Ionicons name="cube-outline" size={24} color={colors.text} />
                     )}
                   </View>
 
@@ -243,18 +232,18 @@ export default function PackingStatusScreen() {
                       </View>
                     </View>
                     <View style={styles.locationChip}>
-                      <Ionicons name="scan-outline" size={11} color={BrutalColors.black} />
+                      <Ionicons name="scan-outline" size={11} color={colors.text} />
                       <Text style={styles.locationCode}>{item.location}</Text>
                     </View>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               );
             })}
           </View>
-        </BrutalCard>
+        </Card>
 
         {/* Complete Packing Action */}
-        <BrutalButton
+        <Button
           title={
             allPacked
               ? 'CONFIRM PACK & NOTIFY RUNNER ✓'
@@ -272,23 +261,22 @@ export default function PackingStatusScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BrutalColors.canvas,
+    backgroundColor: colors.background,
   },
   centerLoading: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: BrutalColors.canvas,
+    backgroundColor: colors.background,
     gap: 12,
   },
   loadingText: {
-    fontSize: 10,
-    fontWeight: '900',
-    fontFamily: 'monospace',
-    color: BrutalColors.black,
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.text,
   },
   mainContent: {
     flex: 1,
@@ -304,39 +292,37 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   orderLabel: {
-    fontSize: 10,
-    fontWeight: '900',
-    color: '#666',
-    letterSpacing: 1.2,
-    fontFamily: 'monospace',
+    fontSize: 12,
+    fontWeight: '400',
+    color: colors.secondaryText,
+    letterSpacing: 0,
   },
   orderIdText: {
     fontSize: 22,
-    fontWeight: '900',
-    color: BrutalColors.black,
+    fontWeight: '600',
+    color: colors.text,
     letterSpacing: -0.5,
   },
-  timerBadge: {
+  timerBadge: { borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: BrutalColors.yellow,
+    backgroundColor: colors.accentSoft,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderWidth: 2,
-    borderColor: BrutalColors.black,
-    ...BrutalShadow.sm,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
+    ...Shadows.sm,
   },
   timerText: {
-    fontSize: 11,
-    fontWeight: '900',
-    color: BrutalColors.black,
-    fontFamily: 'monospace',
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.text,
   },
-  progressContainer: {
-    backgroundColor: BrutalColors.canvas,
-    borderWidth: 2,
-    borderColor: BrutalColors.black,
+  progressContainer: { borderRadius: 18,
+    backgroundColor: colors.background,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
     padding: 10,
     marginBottom: 12,
   },
@@ -347,95 +333,91 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   progressLabel: {
-    fontSize: 9,
-    fontWeight: '900',
-    fontFamily: 'monospace',
-    color: BrutalColors.black,
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.text,
   },
   progressCount: {
-    fontSize: 9,
-    fontWeight: '900',
-    fontFamily: 'monospace',
-    color: BrutalColors.black,
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.text,
   },
-  progressBarTrack: {
+  progressBarTrack: { borderRadius: 18,
     height: 8,
-    backgroundColor: BrutalColors.white,
-    borderWidth: 1.5,
-    borderColor: BrutalColors.black,
+    backgroundColor: colors.surface,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: BrutalColors.terminalGreen,
+    backgroundColor: colors.success,
   },
-  toggleRow: {
+  toggleRow: { borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F2F2EE',
+    backgroundColor: colors.subtle,
     padding: 12,
-    borderWidth: 2,
-    borderColor: BrutalColors.black,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
   },
   toggleTitle: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: BrutalColors.black,
-    letterSpacing: 0.5,
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.text,
+    letterSpacing: 0,
   },
   toggleSubtitle: {
-    fontSize: 11,
-    color: '#555',
+    fontSize: 12,
+    color: colors.secondaryText,
     marginTop: 2,
   },
   checklistHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: BrutalColors.black,
+    borderBottomWidth: 0.5,
+    borderBottomColor: colors.separator,
     paddingBottom: 12,
     marginBottom: 14,
   },
   sectionHeaderTitle: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: BrutalColors.black,
-    letterSpacing: 0.5,
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.text,
+    letterSpacing: 0,
   },
   sectionSubtitle: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#666',
-    fontFamily: 'monospace',
+    fontSize: 12,
+    fontWeight: '500',
+    color: colors.secondaryText,
     marginTop: 2,
   },
-  packAllBtn: {
-    backgroundColor: BrutalColors.yellow,
-    borderWidth: 1.5,
-    borderColor: BrutalColors.black,
+  packAllBtn: { borderRadius: 18,
+    backgroundColor: colors.accentSoft,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    ...BrutalShadow.sm,
+    ...Shadows.sm,
   },
   packAllBtnText: {
-    fontSize: 10,
-    fontWeight: '900',
-    fontFamily: 'monospace',
-    color: BrutalColors.black,
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.text,
   },
-  itemCard: {
+  itemCard: { borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    backgroundColor: BrutalColors.white,
-    borderWidth: 2,
-    borderColor: BrutalColors.black,
+    backgroundColor: colors.surface,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
     gap: 12,
   },
   itemCardPacked: {
-    backgroundColor: '#E8FBF1',
+    backgroundColor: colors.successSoft,
   },
   checkboxWrapper: {
     justifyContent: 'center',
@@ -444,16 +426,16 @@ const styles = StyleSheet.create({
   checkbox: {
     width: 22,
     height: 22,
-    borderRadius: 0,
-    borderWidth: 2,
-    borderColor: BrutalColors.black,
+    borderRadius: 16,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
   },
-  itemImageContainer: {
+  itemImageContainer: { borderRadius: 24,
     width: 48,
     height: 48,
-    backgroundColor: BrutalColors.canvas,
-    borderWidth: 2,
-    borderColor: BrutalColors.black,
+    backgroundColor: colors.background,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
@@ -463,25 +445,24 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   itemName: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: BrutalColors.black,
+    fontSize: 17,
+    fontWeight: '600',
+    color: colors.text,
     flex: 1,
   },
   itemNamePacked: {
     textDecorationLine: 'line-through',
-    color: '#666',
+    color: colors.secondaryText,
   },
   qtyBadge: {
-    backgroundColor: BrutalColors.black,
+    backgroundColor: colors.text,
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
   qtyText: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: BrutalColors.white,
-    fontFamily: 'monospace',
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.surface,
   },
   locationChip: {
     flexDirection: 'row',
@@ -490,9 +471,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   locationCode: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#666',
-    fontFamily: 'monospace',
+    fontSize: 12,
+    fontWeight: '400',
+    color: colors.secondaryText,
   },
 });

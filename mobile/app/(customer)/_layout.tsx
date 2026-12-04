@@ -1,13 +1,2 @@
-import { Stack } from 'expo-router';
-
-export default function CustomerLayout() {
-  return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: '#FAFAF8' },
-        animation: 'slide_from_right',
-      }}
-    />
-  );
-}
+import { RoleStack } from '@/components/ui/role-stack';
+export default RoleStack;

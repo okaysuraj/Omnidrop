@@ -1,261 +1,44 @@
-import {
-  BrutalBadge,
-  BrutalButton,
-  BrutalCard,
-  BrutalHeader,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+﻿import { Button, Card, Header, Pressable, Text } from '@/components/ui';
+import { Typography } from '@/constants/theme';
 import { api } from '@/lib/api';
-import type * as Models from '@/types';
-import { MaterialIcons } from '@expo/vector-icons';
+import { useAppTheme } from '@/providers/theme-provider';
+import type { Order } from '@/types';
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function OrderConfirmationScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
-  const { id } = useLocalSearchParams();
-  const [order, setOrder] = useState<Models.Order | null>(null);
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
-
   useEffect(() => {
-    const fetchOrder = async () => {
-      try {
-        const data = await api.orders.byId(id as string);
-        setOrder(data);
-      } catch (err) {
-        console.error('Failed to load order', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    if (id) fetchOrder();
+    let mounted = true;
+    if (!id) { setLoading(false); return; }
+    void api.orders.byId(id).then(value => { if (mounted) setOrder(value); }).catch(() => {}).finally(() => { if (mounted) setLoading(false); });
+    return () => { mounted = false; };
   }, [id]);
-
-  if (loading) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: BrutalColors.bg,
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
-        <ActivityIndicator size="large" color={BrutalColors.black} />
-      </View>
-    );
-  }
-
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: BrutalColors.bg }} edges={['top']}>
-      <BrutalTelemetryStrip text="⚡ MISSION INITIALIZED · DISPATCH LOCKED" />
-      <BrutalHeader
-        title="Order Confirmed"
-        subtitle={`#${order?.id?.substring(0, 8).toUpperCase() || 'MANIFEST'}`}
-        showBack={false}
-      />
-
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Main Brutalist Confirmation Card */}
-        <BrutalCard
-          bg={BrutalColors.yellow}
-          style={{ padding: 24, alignItems: 'center', marginBottom: 16 }}
-        >
-          <View
-            style={[
-              {
-                width: 64,
-                height: 64,
-                backgroundColor: BrutalColors.black,
-                borderWidth: 2,
-                borderColor: BrutalColors.black,
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: 14,
-              },
-              BrutalShadow.sm,
-            ]}
-          >
-            <MaterialIcons name="check" size={40} color={BrutalColors.yellow} />
-          </View>
-
-          <Text
-            style={{
-              fontSize: 24,
-              fontWeight: '900',
-              textTransform: 'uppercase',
-              color: BrutalColors.black,
-              textAlign: 'center',
-              letterSpacing: -0.5,
-            }}
-          >
-            Order Dispatched!
-          </Text>
-
-          <Text
-            style={{
-              fontSize: 12,
-              fontWeight: '700',
-              textTransform: 'uppercase',
-              color: '#333',
-              textAlign: 'center',
-              marginTop: 4,
-            }}
-          >
-            Manifest #{order?.id?.substring(0, 8).toUpperCase()} locked in queue
-          </Text>
-        </BrutalCard>
-
-        {/* Corridor SLA Card */}
-        <BrutalCard style={{ padding: 18, marginBottom: 16 }}>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: 10,
-            }}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <MaterialIcons
-                name="timer"
-                size={20}
-                color={BrutalColors.black}
-                style={{ marginRight: 6 }}
-              />
-              <Text
-                style={{
-                  fontSize: 13,
-                  fontWeight: '900',
-                  textTransform: 'uppercase',
-                  color: BrutalColors.black,
-                }}
-              >
-                Target Delivery SLA
-              </Text>
-            </View>
-            <BrutalBadge label="12-18 MINS" variant="green" />
-          </View>
-
-          <Text style={{ fontSize: 26, fontWeight: '900', color: BrutalColors.black }}>
-            12–18 <Text style={{ fontSize: 14, fontWeight: '700' }}>MINUTES</Text>
-          </Text>
-          <Text style={{ fontSize: 11, fontWeight: '600', color: '#666', marginTop: 2 }}>
-            Expedited courier dispatching from {order?.store?.name || 'Local Store Hub'}.
-          </Text>
-
-          <View
-            style={{
-              height: 10,
-              backgroundColor: '#EEEEEE',
-              borderWidth: 1.5,
-              borderColor: BrutalColors.black,
-              marginTop: 14,
-              overflow: 'hidden',
-            }}
-          >
-            <View style={{ width: '45%', height: '100%', backgroundColor: BrutalColors.yellow }} />
-          </View>
-        </BrutalCard>
-
-        {/* Order Items Receipt Manifest */}
-        <BrutalCard style={{ padding: 18, marginBottom: 20 }}>
-          <Text
-            style={{
-              fontSize: 13,
-              fontWeight: '900',
-              textTransform: 'uppercase',
-              color: BrutalColors.black,
-              marginBottom: 10,
-            }}
-          >
-            Physical Items ({order?.items?.length || 0})
-          </Text>
-
-          <View
-            style={{
-              gap: 8,
-              borderBottomWidth: 1.5,
-              borderBottomColor: BrutalColors.black,
-              paddingBottom: 12,
-            }}
-          >
-            {order?.items?.map((item, idx: number) => (
-              <View
-                key={item.id || idx}
-                style={{ flexDirection: 'row', justifyContent: 'space-between' }}
-              >
-                <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: '700',
-                    color: BrutalColors.black,
-                    flex: 1,
-                    marginRight: 8,
-                  }}
-                  numberOfLines={1}
-                >
-                  {item.quantity}x {item.name || item.product?.name || 'Item'}
-                </Text>
-                <Text style={{ fontSize: 12, fontWeight: '900', color: BrutalColors.black }}>
-                  ₹{(Number(item.unitPrice || 0) * item.quantity).toFixed(0)}
-                </Text>
-              </View>
-            ))}
-          </View>
-
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginTop: 10,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 13,
-                fontWeight: '900',
-                textTransform: 'uppercase',
-                color: BrutalColors.black,
-              }}
-            >
-              Gross Total
-            </Text>
-            <Text style={{ fontSize: 20, fontWeight: '900', color: BrutalColors.black }}>
-              ₹{Number(order?.total || 0).toFixed(0)}
-            </Text>
-          </View>
-        </BrutalCard>
-
-        {/* Actions */}
-        <View style={{ gap: 10 }}>
-          <BrutalButton
-            title="Track Live Radar →"
-            onPress={() =>
-              router.push({ pathname: '/(customer)/order/track', params: { id: order?.id } })
-            }
-            variant="yellow"
-            size="lg"
-            fullWidth
-          />
-
-          <BrutalButton
-            title="Return To Home"
-            onPress={() => router.replace('/(customer)/home')}
-            variant="white"
-            size="md"
-            fullWidth
-          />
-        </View>
+  return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+    <Header title="Your order" showBack={false} rightAction={<Pressable accessibilityLabel="Close order" onPress={() => router.replace('/(customer)/orders')} style={{ width: 44, alignItems: 'center' }}><Ionicons name="close" size={24} color={colors.secondaryText} /></Pressable>} />
+    {loading ? <ActivityIndicator color={colors.accent} style={{ marginTop: 60 }} /> : !order ? <View style={{ padding: 24, gap: 18 }}><Text style={Typography.title2}>We couldn’t load this order</Text><Text style={{ color: colors.secondaryText }}>Your order history will have the latest details.</Text><Button title="View your orders" onPress={() => router.replace('/(customer)/orders')} /></View> : <>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingBottom: 32 }}>
+        <View style={{ width: 80, height: 80, borderRadius: 28, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', marginTop: 16, marginBottom: 26 }}><Ionicons name={order.status === 'CANCELLED' ? 'close-outline' : 'checkmark-outline'} size={40} color={colors.accent} /></View>
+        <Text accessibilityRole="header" style={[Typography.largeTitle, { marginBottom: 12 }]}>{order.status === 'CANCELLED' ? 'Order cancelled.' : order.status === 'DELIVERED' ? 'Good things, delivered.' : 'Thanks for\nshopping local.'}</Text>
+        <Text style={{ color: colors.secondaryText, marginBottom: 30 }}>Order #{order.id.slice(0, 8).toUpperCase()} · {order.store?.name ?? 'Your neighborhood store'}</Text>
+        <Card borderWidth={0} style={{ padding: 22, marginBottom: 20 }}>
+          <Text style={[Typography.headline, { marginBottom: 16 }]}>Your order details</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 18 }}><Ionicons name="location-outline" size={22} color={colors.accent} /><View style={{ flex: 1 }}><Text style={{ fontSize: 15, fontWeight: '500' }}>Delivery address</Text><Text style={[Typography.footnote, { color: colors.secondaryText, marginTop: 4 }]}>{order.deliveryAddress}</Text></View></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Ionicons name="card-outline" size={22} color={colors.accent} /><View style={{ flex: 1 }}><Text style={{ fontSize: 15, fontWeight: '500' }}>Payment</Text><Text style={[Typography.footnote, { color: colors.secondaryText, marginTop: 4 }]}>{order.paymentMethod === 'COD' ? 'Cash on delivery' : order.paymentMethod === 'WALLET' ? 'Omni Wallet' : 'Online payment'}</Text></View></View>
+        </Card>
+        <Card borderWidth={0} style={{ padding: 22 }}><Text style={[Typography.headline, { marginBottom: 16 }]}>A few good things</Text>
+          {order.items?.map(item => <View key={item.id} style={{ flexDirection: 'row', gap: 12, paddingVertical: 12, borderBottomWidth: 0.5, borderBottomColor: colors.separator }}><Text style={{ fontSize: 14, color: colors.secondaryText }}>{item.quantity} ×</Text><Text style={{ flex: 1, fontSize: 15 }}>{item.name}</Text><Text style={{ fontSize: 15, fontWeight: '500' }}>₹{(Number(item.unitPrice) * item.quantity).toFixed(0)}</Text></View>)}
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 20 }}><Text style={Typography.headline}>Total</Text><Text style={Typography.title2}>₹{Number(order.total).toFixed(0)}</Text></View>
+        </Card>
       </ScrollView>
-    </SafeAreaView>
-  );
+      <View style={{ paddingHorizontal: 24, paddingVertical: 16 }}><Button title={order.status === 'DELIVERED' || order.status === 'CANCELLED' ? 'View your orders' : 'Track your delivery'} size="lg" fullWidth onPress={() => order.status === 'DELIVERED' || order.status === 'CANCELLED' ? router.replace('/(customer)/orders') : router.push({ pathname: '/(customer)/order/track', params: { id: order.id } })} /></View>
+    </>}
+  </SafeAreaView>;
 }

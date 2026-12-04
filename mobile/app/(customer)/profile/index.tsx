@@ -1,318 +1,46 @@
-import {
-  BrutalBadge,
-  BrutalBottomNav,
-  BrutalButton,
-  BrutalCard,
-  BrutalHeader,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+﻿import { Badge, BottomNav, Card, Pressable, Text } from '@/components/ui';
+import { Typography } from '@/constants/theme';
 import { useAuth } from '@/providers/auth-provider';
-import { MaterialIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useAppTheme } from '@/providers/theme-provider';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter, type Href } from 'expo-router';
+import { Alert, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { ComponentProps } from 'react';
 
 export default function ProfileScreen() {
-  const router = useRouter();
+  const { colors, isDark } = useAppTheme();
   const { user, logout } = useAuth();
-
+  const router = useRouter();
+  const name = user?.fullName || 'Your account';
+  const rows: { label: string; detail: string; icon: ComponentProps<typeof Ionicons>['name']; route: Href }[] = [
+    { label: 'Your orders', detail: 'Past purchases and live deliveries', icon: 'receipt-outline', route: '/(customer)/orders' },
+    { label: 'Saved addresses', detail: 'Home, work, and everywhere in between', icon: 'location-outline', route: '/(customer)/addresses' },
+    { label: 'Omni Wallet', detail: 'Balance, payments, and refunds', icon: 'wallet-outline', route: '/(customer)/wallet' },
+    { label: 'Your neighborhood', detail: 'Discover shops close to you', icon: 'storefront-outline', route: '/(customer)/home' },
+  ];
   const handleLogout = async () => {
-    Alert.alert('Terminate Session', 'Are you sure you want to sign out of the Omnidrop mesh?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Terminate Session',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await logout();
-            router.replace('/(auth)/login');
-          } catch (e) {
-            console.error('Logout error:', e);
-          }
-        },
-      },
-    ]);
+    try { await logout(); router.replace('/(auth)/login'); } catch { Alert.alert('Couldn’t sign out', 'Please try again.'); }
   };
-
-  const displayName = user?.fullName || 'Verified Operator';
-  const displayEmail = user?.email || 'operator@omnidrop.network';
-  const roleLabel = user?.role || 'CUSTOMER';
-
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: BrutalColors.bg }} edges={['top']}>
-      <BrutalTelemetryStrip text="⚡ OPERATOR CONSOLE · AUTHENTICATED MESH SESSION" />
-      <BrutalHeader
-        title="Account Profile"
-        subtitle="Operator Control"
-        rightAction={
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={handleLogout}
-            style={[
-              {
-                width: 36,
-                height: 36,
-                backgroundColor: '#FFEBEA',
-                borderWidth: 2,
-                borderColor: BrutalColors.black,
-                alignItems: 'center',
-                justifyContent: 'center',
-              },
-              BrutalShadow.sm,
-            ]}
-          >
-            <MaterialIcons name="logout" size={18} color={BrutalColors.red} />
-          </TouchableOpacity>
-        }
-      />
-
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* User Identity Brutal Card */}
-        <BrutalCard style={{ padding: 20, alignItems: 'center', marginBottom: 20 }}>
-          <View
-            style={[
-              {
-                width: 72,
-                height: 72,
-                backgroundColor: BrutalColors.yellow,
-                borderWidth: 2.5,
-                borderColor: BrutalColors.black,
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: 12,
-              },
-              BrutalShadow.sm,
-            ]}
-          >
-            <Text style={{ fontSize: 32, fontWeight: '900', color: BrutalColors.black }}>
-              {displayName.charAt(0).toUpperCase()}
-            </Text>
-          </View>
-
-          <Text
-            style={{
-              fontSize: 20,
-              fontWeight: '900',
-              textTransform: 'uppercase',
-              color: BrutalColors.black,
-              letterSpacing: -0.3,
-            }}
-          >
-            {displayName}
-          </Text>
-
-          <Text style={{ fontSize: 12, fontWeight: '700', color: '#666', marginTop: 2 }}>
-            {displayEmail}
-          </Text>
-
-          <View style={{ marginTop: 10 }}>
-            <BrutalBadge label={`ROLE: ${roleLabel}`} variant="yellow" />
-          </View>
-        </BrutalCard>
-
-        {/* Navigation Menu */}
-        <View style={{ gap: 10, marginBottom: 24 }}>
-          <TouchableOpacity activeOpacity={0.85} onPress={() => router.push('/(customer)/orders')}>
-            <BrutalCard
-              style={{
-                padding: 14,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                <View
-                  style={{
-                    width: 40,
-                    height: 40,
-                    backgroundColor: BrutalColors.subtle,
-                    borderWidth: 1.5,
-                    borderColor: BrutalColors.black,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginRight: 12,
-                  }}
-                >
-                  <MaterialIcons name="receipt-long" size={20} color={BrutalColors.black} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={{
-                      fontSize: 13,
-                      fontWeight: '900',
-                      textTransform: 'uppercase',
-                      color: BrutalColors.black,
-                    }}
-                  >
-                    Orders & Missions
-                  </Text>
-                  <Text style={{ fontSize: 11, color: '#666' }}>
-                    View complete order history and real-time tracking
-                  </Text>
-                </View>
-              </View>
-              <MaterialIcons name="chevron-right" size={20} color={BrutalColors.black} />
-            </BrutalCard>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => router.push('/(customer)/addresses')}
-          >
-            <BrutalCard
-              style={{
-                padding: 14,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                <View
-                  style={{
-                    width: 40,
-                    height: 40,
-                    backgroundColor: BrutalColors.subtle,
-                    borderWidth: 1.5,
-                    borderColor: BrutalColors.black,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginRight: 12,
-                  }}
-                >
-                  <MaterialIcons name="location-on" size={20} color={BrutalColors.black} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={{
-                      fontSize: 13,
-                      fontWeight: '900',
-                      textTransform: 'uppercase',
-                      color: BrutalColors.black,
-                    }}
-                  >
-                    Delivery Coordinates
-                  </Text>
-                  <Text style={{ fontSize: 11, color: '#666' }}>
-                    Saved home, office, and gate waypoints
-                  </Text>
-                </View>
-              </View>
-              <MaterialIcons name="chevron-right" size={20} color={BrutalColors.black} />
-            </BrutalCard>
-          </TouchableOpacity>
-
-          <TouchableOpacity activeOpacity={0.85} onPress={() => router.push('/(customer)/wallet')}>
-            <BrutalCard
-              style={{
-                padding: 14,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                <View
-                  style={{
-                    width: 40,
-                    height: 40,
-                    backgroundColor: BrutalColors.yellow,
-                    borderWidth: 1.5,
-                    borderColor: BrutalColors.black,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginRight: 12,
-                  }}
-                >
-                  <MaterialIcons
-                    name="account-balance-wallet"
-                    size={20}
-                    color={BrutalColors.black}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={{
-                      fontSize: 13,
-                      fontWeight: '900',
-                      textTransform: 'uppercase',
-                      color: BrutalColors.black,
-                    }}
-                  >
-                    Omni Digital Wallet
-                  </Text>
-                  <Text style={{ fontSize: 11, color: '#666' }}>
-                    Instant 1-click checkout & automated refunds
-                  </Text>
-                </View>
-              </View>
-              <MaterialIcons name="chevron-right" size={20} color={BrutalColors.black} />
-            </BrutalCard>
-          </TouchableOpacity>
-
-          <TouchableOpacity activeOpacity={0.85} onPress={() => router.push('/(customer)/home')}>
-            <BrutalCard
-              style={{
-                padding: 14,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                <View
-                  style={{
-                    width: 40,
-                    height: 40,
-                    backgroundColor: BrutalColors.subtle,
-                    borderWidth: 1.5,
-                    borderColor: BrutalColors.black,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginRight: 12,
-                  }}
-                >
-                  <MaterialIcons name="store" size={20} color={BrutalColors.black} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={{
-                      fontSize: 13,
-                      fontWeight: '900',
-                      textTransform: 'uppercase',
-                      color: BrutalColors.black,
-                    }}
-                  >
-                    Micro-Hubs Nearby
-                  </Text>
-                  <Text style={{ fontSize: 11, color: '#666' }}>
-                    Discover neighborhood stores in your delivery corridor
-                  </Text>
-                </View>
-              </View>
-              <MaterialIcons name="chevron-right" size={20} color={BrutalColors.black} />
-            </BrutalCard>
-          </TouchableOpacity>
-        </View>
-
-        {/* Terminate Session Button */}
-        <BrutalButton
-          title="Terminate Session"
-          onPress={handleLogout}
-          variant="red"
-          size="md"
-          fullWidth
-        />
-      </ScrollView>
-
-      {/* Unified Bottom Nav */}
-      <BrutalBottomNav currentTab="profile" />
-    </SafeAreaView>
-  );
+  return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingTop: 28, paddingBottom: 40 }}>
+      <Text accessibilityRole="header" style={[Typography.largeTitle, { marginBottom: 8 }]}>Your corner.</Text>
+      <Text style={{ color: colors.secondaryText, marginBottom: 28 }}>All the little details, in one place.</Text>
+      <Card borderWidth={0} style={{ padding: 24, marginBottom: 32, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <View style={{ width: 64, height: 64, borderRadius: 24, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Text style={[Typography.title, { color: colors.accent }]}>{name.charAt(0).toUpperCase()}</Text></View>
+        <View style={{ flex: 1 }}><Text style={[Typography.title2, { marginBottom: 3 }]}>{name}</Text><Text style={[Typography.footnote, { color: colors.secondaryText, marginBottom: 8 }]}>{user?.email}</Text><Badge label={user?.isVerified ? 'Verified account' : 'Omnidrop neighbor'} variant="green" /></View>
+      </Card>
+      <Text style={[Typography.footnote, { color: colors.secondaryText, marginLeft: 16, marginBottom: 10 }]}>Made for your day</Text>
+      <Card borderWidth={0} style={{ paddingHorizontal: 18, marginBottom: 28 }}>
+        {rows.map((row, index) => <Pressable key={row.label} onPress={() => router.push(row.route)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 18, borderBottomWidth: index < rows.length - 1 ? 0.5 : 0, borderBottomColor: colors.separator }}>
+          <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={row.icon} size={21} color={colors.accent} /></View>
+          <View style={{ flex: 1 }}><Text style={[Typography.headline, { marginBottom: 3 }]}>{row.label}</Text><Text style={[Typography.footnote, { color: colors.secondaryText }]}>{row.detail}</Text></View><Ionicons name="chevron-forward" size={18} color={colors.tertiaryText} />
+        </Pressable>)}
+      </Card>
+      <Card borderWidth={0} style={{ padding: 20, flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 28 }}><Ionicons name={isDark ? 'moon-outline' : 'sunny-outline'} size={22} color={colors.secondaryText} /><View style={{ flex: 1 }}><Text style={Typography.headline}>Appearance</Text><Text style={[Typography.footnote, { color: colors.secondaryText, marginTop: 3 }]}>Follows your device · {isDark ? 'Dark' : 'Light'}</Text></View></Card>
+      <Pressable onPress={() => void handleLogout()} style={{ backgroundColor: colors.surface, borderRadius: 18, padding: 18, alignItems: 'center', flexDirection: 'row', gap: 10 }}><Ionicons name="log-out-outline" size={21} color={colors.danger} /><Text style={{ color: colors.danger, fontWeight: '500' }}>Sign out</Text></Pressable>
+      <Text style={[Typography.caption, { color: colors.tertiaryText, textAlign: 'center', marginTop: 30 }]}>A little closer. Every day.</Text>
+    </ScrollView>
+    <BottomNav currentTab="profile" />
+  </SafeAreaView>;
 }

@@ -1,27 +1,22 @@
+import { Text, TextInput, Pressable } from '@/components/ui';
+import { useAppTheme } from '@/providers/theme-provider';
 import {
-  BrutalBadge,
-  BrutalButton,
-  BrutalCard,
-  BrutalHeader,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors } from '@/constants/theme';
-import { styles } from '@/features/merchant/dashboard.styles';
+  Badge,
+  Button,
+  Card,
+  Header,
+} from '@/components/ui';
+import type { AppColors } from '@/constants/theme';
+import { useDashboardStyles } from '@/features/merchant/dashboard.styles';
 import { useMerchantDashboard } from '@/features/merchant/use-merchant-dashboard';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function MerchantDashboardScreen() {
+  const { colors } = useAppTheme();
+  const styles = useDashboardStyles();
   const {
     router,
     store,
@@ -41,33 +36,29 @@ export default function MerchantDashboardScreen() {
   } = useMerchantDashboard();
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <BrutalTelemetryStrip
-        left={`MERCHANT // ${store?.name?.toUpperCase() || 'HUB CONSOLE'}`}
-        right={`QUEUE: ${activeOrdersCount} PENDING`}
-      />
 
-      <BrutalHeader
-        title={store?.name?.toUpperCase() || 'MERCHANT HUB'}
-        subtitle="Shelf & Queue Console"
+      <Header
+        title={store?.name || 'MERCHANT HUB'}
+        subtitle="Your store, at a glance"
         showBack={false}
         rightAction={
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-            <TouchableOpacity
+            <Pressable
               onPress={() => router.push('/(merchant)/orders')}
               activeOpacity={0.8}
               style={styles.queueBtn}
             >
-              <MaterialIcons name="receipt-long" size={18} color={BrutalColors.black} />
+              <MaterialIcons name="receipt-long" size={18} color={colors.text} />
               {activeOrdersCount > 0 && (
                 <View style={styles.queueBadge}>
                   <Text style={styles.queueBadgeText}>{activeOrdersCount}</Text>
                 </View>
               )}
-            </TouchableOpacity>
+            </Pressable>
 
-            <TouchableOpacity onPress={handleLogout} activeOpacity={0.8} style={styles.logoutBtn}>
-              <MaterialIcons name="logout" size={16} color={BrutalColors.urgentRed} />
-            </TouchableOpacity>
+            <Pressable accessibilityLabel="Sign out" onPress={handleLogout} activeOpacity={0.8} style={styles.logoutBtn}>
+              <MaterialIcons name="logout" size={16} color={colors.danger} />
+            </Pressable>
           </View>
         }
       />
@@ -80,28 +71,27 @@ export default function MerchantDashboardScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            tintColor={BrutalColors.black}
+            tintColor={colors.text}
           />
         }
       >
         {loading ? (
           <View style={styles.centerLoading}>
-            <ActivityIndicator size="large" color={BrutalColors.black} />
-            <Text style={styles.loadingText}>SYNCHRONIZING INVENTORY DATABASE...</Text>
+            <ActivityIndicator size="large" color={colors.text} />
+            <Text style={styles.loadingText}>Loading your store…</Text>
           </View>
         ) : !store ? (
-          <BrutalCard bg={BrutalColors.white} style={styles.emptyCard}>
-            <MaterialIcons name="store" size={48} color={BrutalColors.black} />
-            <Text style={styles.emptyTitle}>NO STORE PROFILE CONFIGURED</Text>
+          <Card bg={colors.surface} style={styles.emptyCard}>
+            <MaterialIcons name="store" size={48} color={colors.text} />
+            <Text style={styles.emptyTitle}>Let’s set up your store</Text>
             <Text style={styles.emptySub}>
-              Register your retail storefront on the Omnidrop merchant portal to start accepting
-              hyperlocal orders.
+              Add your store in the merchant web portal to start selling to your neighborhood.
             </Text>
-          </BrutalCard>
+          </Card>
         ) : (
           <View style={{ gap: 16 }}>
             {/* Store Badge Banner */}
-            <BrutalCard bg={BrutalColors.yellow} style={styles.storeBanner}>
+            <Card bg={colors.accentSoft} style={styles.storeBanner}>
               <View style={styles.storeBannerTop}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.storeNameText} numberOfLines={1}>
@@ -109,14 +99,14 @@ export default function MerchantDashboardScreen() {
                   </Text>
                   <Text style={styles.storeAddressText}>📍 {store.address}</Text>
                 </View>
-                <BrutalBadge label="VERIFIED HUB" variant="black" />
+                <Badge label="Verified store" variant="black" />
               </View>
               <View style={styles.bannerDivider} />
               <View style={styles.bannerBottomRow}>
-                <Text style={styles.bannerMeta}>TAKE-RATE // 6.0% FLAT</Text>
-                <Text style={styles.bannerMeta}>SLA // &lt; 15 MIN</Text>
+                <Text style={styles.bannerMeta}>Your local storefront</Text>
+                <Text style={styles.bannerMeta}>Your neighborhood store</Text>
               </View>
-            </BrutalCard>
+            </Card>
 
             {/* Quick Metrics Bento Matrix */}
             <View style={styles.metricsRow}>
@@ -125,31 +115,31 @@ export default function MerchantDashboardScreen() {
                   styles.metricCard,
                   {
                     backgroundColor:
-                      activeOrdersCount > 0 ? BrutalColors.yellow : BrutalColors.white,
+                      activeOrdersCount > 0 ? colors.accentSoft : colors.surface,
                   },
                 ]}
               >
-                <Text style={styles.metricLabel}>QUEUE</Text>
+                <Text style={styles.metricLabel}>Orders</Text>
                 <Text style={styles.metricVal}>{activeOrdersCount}</Text>
-                <Text style={styles.metricSub}>NEEDS PACK</Text>
+                <Text style={styles.metricSub}>To prepare</Text>
               </View>
 
-              <View style={[styles.metricCard, { backgroundColor: BrutalColors.white }]}>
-                <Text style={styles.metricLabel}>SETTLED</Text>
+              <View style={[styles.metricCard, { backgroundColor: colors.surface }]}>
+                <Text style={styles.metricLabel}>Sales</Text>
                 <Text style={styles.metricVal}>₹{Math.round(totalRevenue)}</Text>
-                <Text style={styles.metricSub}>GROSS GMV</Text>
+                <Text style={styles.metricSub}>Order value</Text>
               </View>
 
-              <View style={[styles.metricCard, { backgroundColor: BrutalColors.white }]}>
-                <Text style={styles.metricLabel}>SKUs</Text>
+              <View style={[styles.metricCard, { backgroundColor: colors.surface }]}>
+                <Text style={styles.metricLabel}>Products</Text>
                 <Text style={styles.metricVal}>{inventory.length}</Text>
-                <Text style={styles.metricSub}>ON SHELF</Text>
+                <Text style={styles.metricSub}>In your store</Text>
               </View>
             </View>
 
             {/* Orders Fulfillment Station Shortcut */}
-            <BrutalButton
-              title={`OPEN FULFILLMENT STATION (${activeOrdersCount} PENDING) →`}
+            <Button
+              title={`View orders (${activeOrdersCount} pending)`}
               onPress={() => router.push('/(merchant)/orders')}
               variant="yellow"
               size="lg"
@@ -160,48 +150,48 @@ export default function MerchantDashboardScreen() {
             <View>
               <View style={styles.inventoryHeader}>
                 <View>
-                  <Text style={styles.inventoryTitle}>SHELF STOCK LEDGER ({inventory.length})</Text>
-                  <Text style={styles.inventorySub}>REAL-TIME SHELF COUNTS & TELEMETRY</Text>
+                  <Text style={styles.inventoryTitle}>Inventory ({inventory.length})</Text>
+                  <Text style={styles.inventorySub}>Keep your shelves up to date</Text>
                 </View>
-                <TouchableOpacity
+                <Pressable
                   onPress={fetchDashboardData}
                   activeOpacity={0.7}
                   style={styles.syncBtn}
                 >
-                  <Ionicons name="reload" size={13} color={BrutalColors.black} />
-                  <Text style={styles.syncBtnText}>SYNC</Text>
-                </TouchableOpacity>
+                  <Ionicons name="reload" size={13} color={colors.text} />
+                  <Text style={styles.syncBtnText}>Refresh</Text>
+                </Pressable>
               </View>
 
               {/* Quick SKU Search */}
               <View style={styles.searchBar}>
-                <Ionicons name="search" size={16} color={BrutalColors.black} />
+                <Ionicons name="search" size={16} color={colors.text} />
                 <TextInput
                   style={styles.searchInput}
-                  placeholder="FILTER SHELF SKUs..."
-                  placeholderTextColor="#888"
+                  placeholder="Find a product…"
+                  placeholderTextColor={colors.tertiaryText}
                   value={searchQuery}
                   onChangeText={setSearchQuery}
                 />
                 {searchQuery.length > 0 && (
-                  <TouchableOpacity onPress={() => setSearchQuery('')} style={{ padding: 4 }}>
-                    <Ionicons name="close-circle" size={16} color="#888" />
-                  </TouchableOpacity>
+                  <Pressable onPress={() => setSearchQuery('')} style={{ padding: 4 }}>
+                    <Ionicons name="close-circle" size={16} color={colors.tertiaryText} />
+                  </Pressable>
                 )}
               </View>
 
               {filteredInventory.length === 0 ? (
-                <BrutalCard bg={BrutalColors.white} style={styles.emptyCard}>
-                  <MaterialIcons name="inventory" size={36} color={BrutalColors.black} />
+                <Card bg={colors.surface} style={styles.emptyCard}>
+                  <MaterialIcons name="inventory" size={36} color={colors.text} />
                   <Text style={styles.emptyTitle}>
-                    {searchQuery ? 'NO MATCHING SKUs FOUND' : 'ZERO SKUs IN INVENTORY'}
+                    {searchQuery ? "No matching products" : "Your shelves are waiting"}
                   </Text>
                   <Text style={styles.emptySub}>
                     {searchQuery
-                      ? 'Try searching another product name or clear filter.'
-                      : 'Add items from merchant web portal to populate.'}
+                      ? "Try another product name or clear your search."
+                      : "Add products in the merchant web portal to get started."}
                   </Text>
-                </BrutalCard>
+                </Card>
               ) : (
                 <View style={{ gap: 10 }}>
                   {filteredInventory.map((item, idx) => {
@@ -212,9 +202,9 @@ export default function MerchantDashboardScreen() {
                     const isLowStock = stock <= 5;
 
                     return (
-                      <BrutalCard
+                      <Card
                         key={item.id || idx}
-                        bg={BrutalColors.white}
+                        bg={colors.surface}
                         style={styles.itemCard}
                       >
                         <View style={styles.itemLeft}>
@@ -246,8 +236,8 @@ export default function MerchantDashboardScreen() {
                                     styles.stockChipText,
                                     {
                                       color: isLowStock
-                                        ? BrutalColors.urgentRed
-                                        : BrutalColors.black,
+                                        ? colors.danger
+                                        : colors.text,
                                     },
                                   ]}
                                 >
@@ -255,7 +245,7 @@ export default function MerchantDashboardScreen() {
                                     ? 'OUT OF STOCK'
                                     : isLowStock
                                       ? `⚠️ ONLY ${stock} LEFT`
-                                      : 'IN STOCK'}
+                                      : "Available"}
                                 </Text>
                               </View>
                             </View>
@@ -266,10 +256,10 @@ export default function MerchantDashboardScreen() {
                         <View
                           style={[
                             styles.stepperContainer,
-                            stock === 0 ? { backgroundColor: '#FFEBEA' } : {},
+                            stock === 0 ? { backgroundColor: colors.dangerSoft } : undefined,
                           ]}
                         >
-                          <TouchableOpacity
+                          <Pressable accessibilityLabel="Decrease quantity"
                             onPress={() => handleUpdateStock(item, -1)}
                             disabled={updatingId === prodId || stock === 0}
                             style={styles.stepperBtn}
@@ -278,28 +268,28 @@ export default function MerchantDashboardScreen() {
                             <MaterialIcons
                               name="remove"
                               size={16}
-                              color={stock === 0 ? '#999' : BrutalColors.black}
+                              color={stock === 0 ? colors.tertiaryText : colors.text}
                             />
-                          </TouchableOpacity>
+                          </Pressable>
 
                           <View style={styles.stepperValueBox}>
                             {updatingId === prodId ? (
-                              <ActivityIndicator size="small" color={BrutalColors.black} />
+                              <ActivityIndicator size="small" color={colors.text} />
                             ) : (
                               <Text style={styles.stepperValueText}>{stock}</Text>
                             )}
                           </View>
 
-                          <TouchableOpacity
+                          <Pressable accessibilityLabel="Increase quantity"
                             onPress={() => handleUpdateStock(item, 1)}
                             disabled={updatingId === prodId}
                             style={styles.stepperBtn}
                             activeOpacity={0.7}
                           >
-                            <MaterialIcons name="add" size={16} color={BrutalColors.black} />
-                          </TouchableOpacity>
+                            <MaterialIcons name="add" size={16} color={colors.text} />
+                          </Pressable>
                         </View>
-                      </BrutalCard>
+                      </Card>
                     );
                   })}
                 </View>

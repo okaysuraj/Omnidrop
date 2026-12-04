@@ -1,296 +1,54 @@
-import {
-  BrutalBadge,
-  BrutalButton,
-  BrutalCard,
-  BrutalInput,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+﻿import { Button, Card, Header, Input, Pressable, Text } from '@/components/ui';
+import { Typography } from '@/constants/theme';
 import { useAuth } from '@/providers/auth-provider';
-import { MaterialIcons } from '@expo/vector-icons';
+import { useAppTheme } from '@/providers/theme-provider';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+const roles = [
+  { id: 'CUSTOMER', label: 'Shop', icon: 'bag-handle-outline', description: 'Your local favorites, delivered.' },
+  { id: 'SHOPKEEPER', label: 'Sell', icon: 'storefront-outline', description: 'Bring your shop to the neighborhood.' },
+  { id: 'DELIVERY_PARTNER', label: 'Deliver', icon: 'bicycle-outline', description: 'Make local deliveries on your schedule.' },
+] as const;
 export default function RegisterScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
+  const { register, error, clearError } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'CUSTOMER' | 'SHOPKEEPER' | 'DELIVERY_PARTNER'>('CUSTOMER');
+  const [role, setRole] = useState<typeof roles[number]['id']>('CUSTOMER');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { register, error, clearError } = useAuth();
-
+  const canSubmit = Boolean(fullName.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && password.length >= 8);
   const handleRegister = async () => {
-    if (!email || !password || !fullName) return;
+    if (!canSubmit || loading) return;
     setLoading(true);
     try {
       await register(email.trim(), password, fullName.trim(), role);
-      if (role === 'DELIVERY_PARTNER') {
-        router.replace('/(delivery)/dashboard');
-      } else if (role === 'SHOPKEEPER') {
-        router.replace('/(merchant)/orders');
-      } else {
-        router.replace('/(customer)/home');
-      }
-    } catch {
-      // Error handled by Auth context
-    } finally {
-      setLoading(false);
-    }
+      router.replace(role === 'DELIVERY_PARTNER' ? '/(delivery)/dashboard' : role === 'SHOPKEEPER' ? '/(merchant)/orders' : '/(customer)/home');
+    } catch { /* AuthProvider exposes the error below. */ } finally { setLoading(false); }
   };
-
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: BrutalColors.bg }} edges={['top']}>
-      <BrutalTelemetryStrip text="⚡ NODE ONBOARDING · OMNIDROP MESH REGISTRY" />
-
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
-      >
-        <ScrollView
-          contentContainerStyle={{ flexGrow: 1, padding: 18 }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Top Bar */}
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: 16,
-            }}
-          >
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={[
-                {
-                  width: 36,
-                  height: 36,
-                  borderWidth: 2,
-                  borderColor: BrutalColors.black,
-                  backgroundColor: BrutalColors.white,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                },
-                BrutalShadow.sm,
-              ]}
-            >
-              <MaterialIcons name="arrow-back" size={20} color={BrutalColors.black} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => router.push('/(auth)/login')}
-              style={[
-                {
-                  borderWidth: 2,
-                  borderColor: BrutalColors.black,
-                  backgroundColor: BrutalColors.white,
-                  paddingHorizontal: 12,
-                  paddingVertical: 7,
-                },
-                BrutalShadow.sm,
-              ]}
-            >
-              <Text
-                style={{
-                  fontWeight: '900',
-                  fontSize: 11,
-                  textTransform: 'uppercase',
-                  color: BrutalColors.black,
-                }}
-              >
-                Sign In Instead →
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Main Card */}
-          <BrutalCard style={{ padding: 20, marginBottom: 20 }}>
-            <View style={{ marginBottom: 18 }}>
-              <BrutalBadge
-                label="// SYSTEM PROVISIONING"
-                variant="yellow"
-                style={{ marginBottom: 8 }}
-              />
-              <Text
-                style={{
-                  fontSize: 24,
-                  fontWeight: '900',
-                  color: BrutalColors.black,
-                  textTransform: 'uppercase',
-                  letterSpacing: -0.5,
-                }}
-              >
-                Register New Node
-              </Text>
-              <Text
-                style={{
-                  fontSize: 12,
-                  fontWeight: '600',
-                  color: '#555',
-                  marginTop: 4,
-                  lineHeight: 17,
-                }}
-              >
-                Select your participant role in the Omnidrop mesh and configure access credentials.
-              </Text>
-            </View>
-
-            {/* Role Selector Cards */}
-            <Text
-              style={{
-                fontSize: 11,
-                fontWeight: '900',
-                textTransform: 'uppercase',
-                color: BrutalColors.black,
-                marginBottom: 8,
-                letterSpacing: 0.5,
-              }}
-            >
-              Select Operating Role:
-            </Text>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 18 }}>
-              {[
-                { id: 'CUSTOMER', label: 'Customer', desc: 'Doorstep Drops', icon: 'shopping-bag' },
-                { id: 'SHOPKEEPER', label: 'Merchant', desc: 'Store Hub', icon: 'store' },
-                {
-                  id: 'DELIVERY_PARTNER',
-                  label: 'Courier',
-                  desc: 'Flight Pilot',
-                  icon: 'two-wheeler',
-                },
-              ].map((r) => {
-                const isSelected = role === r.id;
-                return (
-                  <TouchableOpacity
-                    key={r.id}
-                    onPress={() => setRole(r.id as typeof role)}
-                    activeOpacity={0.8}
-                    style={[
-                      {
-                        flex: 1,
-                        borderWidth: 2,
-                        borderColor: BrutalColors.black,
-                        backgroundColor: isSelected ? BrutalColors.yellow : BrutalColors.white,
-                        paddingVertical: 10,
-                        paddingHorizontal: 6,
-                        alignItems: 'center',
-                      },
-                      isSelected ? BrutalShadow.sm : {},
-                    ]}
-                  >
-                    <MaterialIcons
-                      name={r.icon as React.ComponentProps<typeof MaterialIcons>['name']}
-                      size={20}
-                      color={BrutalColors.black}
-                      style={{ marginBottom: 4 }}
-                    />
-                    <Text
-                      style={{
-                        fontWeight: '900',
-                        fontSize: 11,
-                        textTransform: 'uppercase',
-                        color: BrutalColors.black,
-                      }}
-                    >
-                      {r.label}
-                    </Text>
-                    <Text style={{ fontSize: 9, fontWeight: '700', color: '#555', marginTop: 1 }}>
-                      {r.desc}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            {error && (
-              <View
-                style={{
-                  backgroundColor: '#FFEBEA',
-                  borderWidth: 2,
-                  borderColor: BrutalColors.red,
-                  padding: 10,
-                  marginBottom: 16,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <View
-                  style={{ flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 8 }}
-                >
-                  <MaterialIcons
-                    name="error-outline"
-                    size={16}
-                    color={BrutalColors.red}
-                    style={{ marginRight: 6 }}
-                  />
-                  <Text
-                    style={{ color: BrutalColors.red, fontWeight: '800', fontSize: 11, flex: 1 }}
-                  >
-                    {error}
-                  </Text>
-                </View>
-                <TouchableOpacity onPress={clearError} style={{ padding: 2 }}>
-                  <MaterialIcons name="close" size={16} color={BrutalColors.red} />
-                </TouchableOpacity>
-              </View>
-            )}
-
-            <BrutalInput
-              label="Operator Full Name"
-              value={fullName}
-              onChangeText={setFullName}
-              placeholder="e.g. Alex Rivers"
-              autoCapitalize="words"
-              leftIcon="person"
-            />
-
-            <BrutalInput
-              label="Email Address"
-              value={email}
-              onChangeText={setEmail}
-              placeholder="operator@omnidrop.network"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              leftIcon="email"
-            />
-
-            <BrutalInput
-              label="Create Passkey"
-              value={password}
-              onChangeText={setPassword}
-              placeholder="Minimum 8 characters"
-              secureTextEntry={!showPassword}
-              leftIcon="lock"
-              rightIcon={showPassword ? 'visibility-off' : 'visibility'}
-              onRightIconPress={() => setShowPassword(!showPassword)}
-              autoCapitalize="none"
-            />
-
-            <BrutalButton
-              title="Initialize Node →"
-              onPress={handleRegister}
-              loading={loading}
-              variant="yellow"
-              size="lg"
-              fullWidth
-              style={{ marginTop: 8 }}
-            />
-          </BrutalCard>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
-  );
+  return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+    <Header title="Join the neighborhood" onBack={() => router.replace('/(auth)/login')} />
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingBottom: 36 }}>
+        <Text accessibilityRole="header" style={[Typography.largeTitle, { marginTop: 12, marginBottom: 10 }]}>Good to have{ '\n' }you here.</Text>
+        <Text style={{ color: colors.secondaryText, marginBottom: 28 }}>A few details, and you’re part of something local.</Text>
+        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>{roles.map(option => <Pressable key={option.id} accessibilityRole="radio" accessibilityState={{ checked: role === option.id }} onPress={() => setRole(option.id)} style={{ flex: 1, borderRadius: 18, alignItems: 'center', gap: 9, paddingVertical: 18, backgroundColor: role === option.id ? colors.accentSoft : colors.surface, borderWidth: 1, borderColor: role === option.id ? colors.accent : 'transparent' }}><Ionicons name={option.icon} size={24} color={role === option.id ? colors.accent : colors.secondaryText} /><Text style={{ fontSize: 15, fontWeight: '600', color: role === option.id ? colors.accent : colors.text }}>{option.label}</Text></Pressable>)}</View>
+        <Text style={[Typography.footnote, { color: colors.secondaryText, marginBottom: 24 }]}>{roles.find(option => option.id === role)?.description}</Text>
+        <Card borderWidth={0} style={{ padding: 22 }}>
+          {error && <Text accessibilityRole="alert" style={{ color: colors.danger, marginBottom: 18 }}>{error}</Text>}
+          <Input label="Full name" value={fullName} onChangeText={value => { setFullName(value); if (error) clearError(); }} placeholder="Your name" autoCapitalize="words" autoComplete="name" textContentType="name" leftIcon="person-outline" />
+          <Input label="Email address" value={email} onChangeText={value => { setEmail(value); if (error) clearError(); }} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" leftIcon="mail-outline" />
+          <Input label="Password" value={password} onChangeText={value => { setPassword(value); if (error) clearError(); }} placeholder="At least 8 characters" hint="Use 8 or more characters." secureTextEntry={!showPassword} autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" leftIcon="lock-closed-outline" rightIcon={showPassword ? 'visibility-off' : 'visibility'} onRightIconPress={() => setShowPassword(value => !value)} returnKeyType="go" onSubmitEditing={() => void handleRegister()} />
+          <Button title="Create account" onPress={() => void handleRegister()} loading={loading} disabled={!canSubmit} fullWidth size="lg" style={{ marginTop: 6 }} />
+        </Card>
+        <Pressable onPress={() => router.replace('/(auth)/login')} style={{ alignItems: 'center', marginTop: 18 }}><Text style={{ color: colors.accent, fontSize: 15 }}>Already a neighbor? Sign in</Text></Pressable>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  </SafeAreaView>;
 }

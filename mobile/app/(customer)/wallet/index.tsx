@@ -1,30 +1,24 @@
+import { Sheet } from '@/components/ui/sheet';
+import { Text, TextInput, Pressable } from '@/components/ui';
+import { useAppTheme } from '@/providers/theme-provider';
 import {
-  BrutalBadge,
-  BrutalButton,
-  BrutalCard,
-  BrutalHeader,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+  Badge,
+  Button,
+  Card,
+  Header,
+} from '@/components/ui';
+import { Shadows, type AppColors } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
 import type * as Models from '@/types';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Modal,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function WalletScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const [wallet, setWallet] = useState<Models.WalletDetails | null>(null);
   const [loading, setLoading] = useState(true);
@@ -71,40 +65,39 @@ export default function WalletScreen() {
   const transactions = wallet?.transactions || [];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: BrutalColors.bg }} edges={['top']}>
-      <BrutalTelemetryStrip text="⚡ DIGITAL WALLET · ZERO PAYMENT LATENCY" />
-      <BrutalHeader
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+      <Header
         title="Omni Wallet"
-        subtitle="Digital Balance Vault"
+        subtitle="Your balance, simply"
         rightAction={
-          <TouchableOpacity
+          <Pressable accessibilityLabel="Refresh"
             activeOpacity={0.8}
             onPress={fetchWallet}
             style={[
-              {
+              { borderRadius: 18,
                 width: 36,
                 height: 36,
-                backgroundColor: BrutalColors.white,
-                borderWidth: 2,
-                borderColor: BrutalColors.black,
+                backgroundColor: colors.surface,
+                borderWidth: 0.5,
+                borderColor: colors.separator,
                 alignItems: 'center',
                 justifyContent: 'center',
               },
-              BrutalShadow.sm,
+              Shadows.sm,
             ]}
           >
-            <MaterialIcons name="refresh" size={20} color={BrutalColors.black} />
-          </TouchableOpacity>
+            <MaterialIcons name="refresh" size={20} color={colors.text} />
+          </Pressable>
         }
       />
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 24, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Available Balance Card */}
-        <BrutalCard bg={BrutalColors.yellow} style={{ padding: 22, marginBottom: 16 }}>
+        <Card bg={colors.accentSoft} style={{ padding: 22, marginBottom: 16 }}>
           <View
             style={{
               flexDirection: 'row',
@@ -115,29 +108,28 @@ export default function WalletScreen() {
           >
             <Text
               style={{
-                fontSize: 11,
-                fontWeight: '900',
-                textTransform: 'uppercase',
-                color: BrutalColors.black,
+                fontSize: 12,
+                fontWeight: '600',
+                color: colors.text,
               }}
             >
-              Available Liquidity
+              Available balance
             </Text>
-            <BrutalBadge label="ACTIVE VAULT" variant="black" />
+            <Badge label="Omni Wallet" variant="black" />
           </View>
 
           {loading ? (
             <ActivityIndicator
               size="small"
-              color={BrutalColors.black}
+              color={colors.text}
               style={{ marginVertical: 10 }}
             />
           ) : (
             <Text
               style={{
                 fontSize: 36,
-                fontWeight: '900',
-                color: BrutalColors.black,
+                fontWeight: '600',
+                color: colors.text,
                 letterSpacing: -1,
               }}
             >
@@ -147,127 +139,122 @@ export default function WalletScreen() {
 
           <Text
             style={{
-              fontSize: 11,
-              fontWeight: '700',
-              color: '#333',
+              fontSize: 12,
+              fontWeight: '500',
+              color: colors.text,
               marginTop: 4,
               marginBottom: 14,
             }}
           >
-            Direct 1-tap authorization with zero gateway dropoffs or bank OTP delays.
+            A simpler way to pay for your neighborhood favorites.
           </Text>
 
-          <TouchableOpacity
+          <Pressable
             activeOpacity={0.85}
             onPress={() => setModalVisible(true)}
             style={[
-              {
-                backgroundColor: BrutalColors.black,
-                borderWidth: 2,
-                borderColor: BrutalColors.black,
+              { borderRadius: 18,
+                backgroundColor: colors.text,
+                borderWidth: 0.5,
+                borderColor: colors.separator,
                 paddingVertical: 10,
                 paddingHorizontal: 16,
                 alignSelf: 'flex-start',
                 flexDirection: 'row',
                 alignItems: 'center',
               },
-              BrutalShadow.sm,
+              Shadows.sm,
             ]}
           >
             <MaterialIcons
               name="add"
               size={18}
-              color={BrutalColors.yellow}
+              color={colors.accentSoft}
               style={{ marginRight: 4 }}
             />
             <Text
               style={{
-                color: BrutalColors.yellow,
-                fontWeight: '900',
-                fontSize: 12,
-                textTransform: 'uppercase',
+                color: colors.accentSoft,
+                fontWeight: '600',
+                fontSize: 14,
               }}
             >
-              Add Balance →
+              Add money
             </Text>
-          </TouchableOpacity>
-        </BrutalCard>
+          </Pressable>
+        </Card>
 
         {/* Benefits Strip */}
-        <BrutalCard style={{ padding: 14, marginBottom: 20 }}>
+        <Card style={{ padding: 14, marginBottom: 20 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <View
-              style={{
+              style={{ borderRadius: 18,
                 width: 36,
                 height: 36,
-                backgroundColor: BrutalColors.green,
-                borderWidth: 1.5,
-                borderColor: BrutalColors.black,
+                backgroundColor: colors.successSoft,
+                borderWidth: 0.5,
+                borderColor: colors.separator,
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginRight: 10,
               }}
             >
-              <MaterialIcons name="bolt" size={20} color={BrutalColors.black} />
+              <MaterialIcons name="bolt" size={20} color={colors.text} />
             </View>
             <View style={{ flex: 1 }}>
               <Text
                 style={{
-                  fontSize: 12,
-                  fontWeight: '900',
-                  textTransform: 'uppercase',
-                  color: BrutalColors.black,
+                  fontSize: 14,
+                  fontWeight: '600',
+                  color: colors.text,
                 }}
               >
-                Expedited Dispatch Advantage
+                A little easier at checkout
               </Text>
-              <Text style={{ fontSize: 10, color: '#555', marginTop: 1, lineHeight: 14 }}>
-                Orders settled via Omni Wallet skip bank redirects for immediate dispatch queue
-                assignment.
+              <Text style={{ fontSize: 12, color: colors.secondaryText, marginTop: 1, lineHeight: 18 }}>
+                Choose Omni Wallet at checkout to pay with your available balance.
               </Text>
             </View>
           </View>
-        </BrutalCard>
+        </Card>
 
         {/* Transaction History */}
         <View style={{ marginBottom: 12 }}>
           <Text
             style={{
-              fontSize: 14,
-              fontWeight: '900',
-              textTransform: 'uppercase',
-              color: BrutalColors.black,
+              fontSize: 16,
+              fontWeight: '600',
+              color: colors.text,
               marginBottom: 10,
             }}
           >
-            Recent Ledger Entries
+            Recent activity
           </Text>
 
           {loading ? (
-            <ActivityIndicator size="small" color={BrutalColors.black} style={{ marginTop: 20 }} />
+            <ActivityIndicator size="small" color={colors.text} style={{ marginTop: 20 }} />
           ) : transactions.length === 0 ? (
-            <BrutalCard style={{ padding: 24, alignItems: 'center' }}>
-              <MaterialIcons name="receipt-long" size={36} color={BrutalColors.black} />
+            <Card style={{ padding: 24, alignItems: 'center' }}>
+              <MaterialIcons name="receipt-long" size={36} color={colors.text} />
               <Text
                 style={{
-                  fontSize: 13,
-                  fontWeight: '900',
-                  textTransform: 'uppercase',
+                  fontSize: 15,
+                  fontWeight: '600',
                   marginTop: 8,
                 }}
               >
-                No Transactions Recorded
+                A fresh start
               </Text>
-              <Text style={{ fontSize: 11, color: '#666', textAlign: 'center', marginTop: 2 }}>
-                Top up to start settling instant orders with 1-tap.
+              <Text style={{ fontSize: 12, color: colors.secondaryText, textAlign: 'center', marginTop: 2 }}>
+                Add money to your wallet to get started.
               </Text>
-            </BrutalCard>
+            </Card>
           ) : (
             <View style={{ gap: 10 }}>
               {transactions.map((tx) => {
                 const isCredit = tx.type === 'CREDIT';
                 return (
-                  <BrutalCard
+                  <Card
                     key={tx.id}
                     style={{
                       padding: 12,
@@ -285,12 +272,12 @@ export default function WalletScreen() {
                       }}
                     >
                       <View
-                        style={{
+                        style={{ borderRadius: 16,
                           width: 32,
                           height: 32,
-                          backgroundColor: isCredit ? BrutalColors.green : '#FFEBEA',
-                          borderWidth: 1.5,
-                          borderColor: BrutalColors.black,
+                          backgroundColor: isCredit ? colors.successSoft : colors.dangerSoft,
+                          borderWidth: 0.5,
+                          borderColor: colors.separator,
                           alignItems: 'center',
                           justifyContent: 'center',
                           marginRight: 10,
@@ -299,22 +286,21 @@ export default function WalletScreen() {
                         <MaterialIcons
                           name={isCredit ? 'arrow-downward' : 'arrow-upward'}
                           size={16}
-                          color={isCredit ? BrutalColors.black : BrutalColors.red}
+                          color={isCredit ? colors.text : colors.danger}
                         />
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text
                           style={{
-                            fontSize: 12,
-                            fontWeight: '900',
-                            textTransform: 'uppercase',
-                            color: BrutalColors.black,
+                            fontSize: 14,
+                            fontWeight: '600',
+                            color: colors.text,
                           }}
                           numberOfLines={1}
                         >
                           {tx.description || (isCredit ? 'Wallet Top-up' : 'Order Payment')}
                         </Text>
-                        <Text style={{ fontSize: 10, color: '#666', marginTop: 1 }}>
+                        <Text style={{ fontSize: 12, color: colors.secondaryText, marginTop: 1 }}>
                           {new Date(tx.createdAt).toLocaleDateString('en-IN', {
                             day: 'numeric',
                             month: 'short',
@@ -327,14 +313,14 @@ export default function WalletScreen() {
 
                     <Text
                       style={{
-                        fontSize: 14,
-                        fontWeight: '900',
-                        color: isCredit ? '#008855' : BrutalColors.black,
+                        fontSize: 16,
+                        fontWeight: '600',
+                        color: isCredit ? colors.accent : colors.text,
                       }}
                     >
                       {isCredit ? '+' : '-'}₹{Number(tx.amount).toFixed(0)}
                     </Text>
-                  </BrutalCard>
+                  </Card>
                 );
               })}
             </View>
@@ -343,102 +329,56 @@ export default function WalletScreen() {
       </ScrollView>
 
       {/* Top-up Modal */}
-      <Modal visible={modalVisible} animationType="slide" transparent>
-        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }}>
-          <View
-            style={{
-              backgroundColor: BrutalColors.bg,
-              borderTopWidth: 3,
-              borderTopColor: BrutalColors.black,
-              padding: 20,
-            }}
-          >
-            <View
+      <Sheet visible={modalVisible} title="Add money" onClose={() => setModalVisible(false)}>
+<Text
               style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 16,
-              }}
-            >
-              <Text
-                style={{
-                  fontSize: 18,
-                  fontWeight: '900',
-                  textTransform: 'uppercase',
-                  color: BrutalColors.black,
-                }}
-              >
-                Top-Up Wallet Vault
-              </Text>
-              <TouchableOpacity
-                onPress={() => setModalVisible(false)}
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderWidth: 2,
-                  borderColor: BrutalColors.black,
-                  backgroundColor: BrutalColors.white,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <MaterialIcons name="close" size={18} color={BrutalColors.black} />
-              </TouchableOpacity>
-            </View>
-
-            <Text
-              style={{
-                fontSize: 11,
-                fontWeight: '900',
-                textTransform: 'uppercase',
-                color: '#666',
+                fontSize: 12,
+                fontWeight: '600',
+                color: colors.secondaryText,
                 marginBottom: 8,
               }}
             >
-              Quick Amount Selection:
+              Choose an amount
             </Text>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
+<View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
               {['200', '500', '1000', '2000'].map((amt) => (
-                <TouchableOpacity
+                <Pressable
                   key={amt}
                   onPress={() => setTopupAmount(amt)}
                   activeOpacity={0.8}
-                  style={{
+                  style={{ borderRadius: 18,
                     flex: 1,
-                    borderWidth: 2,
-                    borderColor: BrutalColors.black,
-                    backgroundColor: topupAmount === amt ? BrutalColors.yellow : BrutalColors.white,
+                    borderWidth: 0.5,
+                    borderColor: colors.separator,
+                    backgroundColor: topupAmount === amt ? colors.accentSoft : colors.surface,
                     paddingVertical: 8,
                     alignItems: 'center',
                   }}
                 >
-                  <Text style={{ fontSize: 12, fontWeight: '900' }}>₹{amt}</Text>
-                </TouchableOpacity>
+                  <Text style={{ fontSize: 14, fontWeight: '600' }}>₹{amt}</Text>
+                </Pressable>
               ))}
             </View>
-
-            <TextInput
+<TextInput
               value={topupAmount}
               onChangeText={setTopupAmount}
               keyboardType="numeric"
               placeholder="Enter custom amount"
-              style={{
-                backgroundColor: '#FFFFFF',
-                borderWidth: 2,
-                borderColor: BrutalColors.black,
+              style={{ borderRadius: 18,
+                backgroundColor: colors.surface,
+                borderWidth: 0.5,
+                borderColor: colors.separator,
                 paddingHorizontal: 12,
                 paddingVertical: 10,
                 fontSize: 16,
-                fontWeight: '900',
-                color: BrutalColors.black,
+                fontWeight: '600',
+                color: colors.text,
                 marginBottom: 16,
               }}
             />
-
-            <BrutalButton
+<Button
               title={
-                processing ? 'CREDITING BALANCE...' : `CONFIRM ₹${topupAmount || '0'} CREDIT →`
+                processing ? "Adding money…" : `Add ₹${topupAmount || '0'}`
               }
               onPress={handleTopup}
               loading={processing}
@@ -446,9 +386,7 @@ export default function WalletScreen() {
               size="lg"
               fullWidth
             />
-          </View>
-        </View>
-      </Modal>
+</Sheet>
     </SafeAreaView>
   );
 }

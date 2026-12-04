@@ -1,30 +1,25 @@
+import { Sheet } from '@/components/ui/sheet';
+import { Text, Pressable } from '@/components/ui';
+import { useAppTheme } from '@/providers/theme-provider';
 import {
-  BrutalBadge,
-  BrutalButton,
-  BrutalCard,
-  BrutalHeader,
-  BrutalInput,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+  Badge,
+  Button,
+  Card,
+  Header,
+  Input,
+} from '@/components/ui';
+import { Shadows, type AppColors } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
 import type * as Models from '@/types';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Modal,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function SavedAddressesScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const [addresses, setAddresses] = useState<Models.Address[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,7 +77,7 @@ export default function SavedAddressesScreen() {
   };
 
   const handleDeleteAddress = async (id: string) => {
-    Alert.alert('Delete Coordinates', 'Remove this delivery waypoint?', [
+    Alert.alert("Delete address", "Remove this saved address?", [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -100,101 +95,97 @@ export default function SavedAddressesScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: BrutalColors.bg }} edges={['top']}>
-      <BrutalTelemetryStrip text="⚡ DISPATCH COORDINATES · VERIFIED RESIDENTIAL NODES" />
-      <BrutalHeader
-        title="Saved Coordinates"
-        subtitle="Delivery Gateways"
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+      <Header
+        title="Saved addresses"
+        subtitle="Your places, ready for delivery"
         rightAction={
-          <TouchableOpacity
+          <Pressable
             activeOpacity={0.8}
             onPress={() => setModalVisible(true)}
             style={[
-              {
-                backgroundColor: BrutalColors.yellow,
-                borderWidth: 2,
-                borderColor: BrutalColors.black,
+              { borderRadius: 18,
+                backgroundColor: colors.accentSoft,
+                borderWidth: 0.5,
+                borderColor: colors.separator,
                 paddingHorizontal: 10,
                 paddingVertical: 6,
                 flexDirection: 'row',
                 alignItems: 'center',
               },
-              BrutalShadow.sm,
+              Shadows.sm,
             ]}
           >
-            <MaterialIcons name="add" size={16} color={BrutalColors.black} />
+            <MaterialIcons name="add" size={16} color={colors.text} />
             <Text
               style={{
-                fontSize: 11,
-                fontWeight: '900',
-                textTransform: 'uppercase',
+                fontSize: 12,
+                fontWeight: '600',
                 marginLeft: 2,
-                color: BrutalColors.black,
+                color: colors.text,
               }}
             >
-              Add Node
+              Add address
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         }
       />
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 24, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
       >
         {loading ? (
-          <ActivityIndicator size="large" color={BrutalColors.black} style={{ marginTop: 40 }} />
+          <ActivityIndicator size="large" color={colors.text} style={{ marginTop: 40 }} />
         ) : addresses.length === 0 ? (
-          <BrutalCard style={{ padding: 30, alignItems: 'center', marginTop: 20 }}>
-            <MaterialIcons name="location-off" size={48} color={BrutalColors.black} />
+          <Card style={{ padding: 30, alignItems: 'center', marginTop: 20 }}>
+            <MaterialIcons name="location-off" size={48} color={colors.text} />
             <Text
-              style={{ fontSize: 16, fontWeight: '900', textTransform: 'uppercase', marginTop: 12 }}
+              style={{ fontSize: 16, fontWeight: '600', marginTop: 12 }}
             >
-              No Coordinates Recorded
+              Where should we deliver?
             </Text>
             <Text
               style={{
-                fontSize: 11,
-                color: '#666',
+                fontSize: 12,
+                color: colors.secondaryText,
                 textAlign: 'center',
                 marginTop: 4,
                 marginBottom: 16,
-                lineHeight: 16,
+                lineHeight: 20,
               }}
             >
-              Register your apartment, office or residence to enable instant 12-minute courier
-              drops.
+              Save your home or work address for an easier checkout.
             </Text>
-            <TouchableOpacity
+            <Pressable
               onPress={() => setModalVisible(true)}
               style={[
-                {
-                  backgroundColor: BrutalColors.yellow,
-                  borderWidth: 2,
-                  borderColor: BrutalColors.black,
+                { borderRadius: 18,
+                  backgroundColor: colors.accentSoft,
+                  borderWidth: 0.5,
+                  borderColor: colors.separator,
                   paddingHorizontal: 20,
                   paddingVertical: 10,
                 },
-                BrutalShadow.sm,
+                Shadows.sm,
               ]}
             >
               <Text
                 style={{
-                  fontWeight: '900',
-                  fontSize: 12,
-                  textTransform: 'uppercase',
-                  color: BrutalColors.black,
+                  fontWeight: '600',
+                  fontSize: 14,
+                  color: colors.text,
                 }}
               >
-                + Add First Node
+                Add your first address
               </Text>
-            </TouchableOpacity>
-          </BrutalCard>
+            </Pressable>
+          </Card>
         ) : (
           <View style={{ gap: 12 }}>
             {addresses.map((addr) => (
-              <BrutalCard key={addr.id} style={{ padding: 14 }}>
+              <Card key={addr.id} style={{ padding: 14 }}>
                 <View
                   style={{
                     flexDirection: 'row',
@@ -207,15 +198,14 @@ export default function SavedAddressesScreen() {
                     <MaterialIcons
                       name={addr.label?.toLowerCase().includes('work') ? 'business' : 'home'}
                       size={18}
-                      color={BrutalColors.black}
+                      color={colors.text}
                       style={{ marginRight: 6 }}
                     />
                     <Text
                       style={{
-                        fontSize: 14,
-                        fontWeight: '900',
-                        textTransform: 'uppercase',
-                        color: BrutalColors.black,
+                        fontSize: 16,
+                        fontWeight: '600',
+                        color: colors.text,
                       }}
                     >
                       {addr.label || 'Home'}
@@ -223,138 +213,91 @@ export default function SavedAddressesScreen() {
                   </View>
 
                   <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-                    {addr.isDefault && <BrutalBadge label="PRIMARY" variant="green" />}
-                    <TouchableOpacity
+                    {addr.isDefault && <Badge label="Default" variant="green" />}
+                    <Pressable accessibilityLabel="Delete address"
                       onPress={() => handleDeleteAddress(addr.id)}
-                      style={{
+                      style={{ borderRadius: 18,
                         padding: 5,
-                        borderWidth: 1.5,
-                        borderColor: BrutalColors.black,
-                        backgroundColor: '#FFEBEA',
+                        borderWidth: 0.5,
+                        borderColor: colors.separator,
+                        backgroundColor: colors.dangerSoft,
                       }}
                     >
-                      <MaterialIcons name="delete-outline" size={16} color={BrutalColors.red} />
-                    </TouchableOpacity>
+                      <MaterialIcons name="delete-outline" size={16} color={colors.danger} />
+                    </Pressable>
                   </View>
                 </View>
 
-                <Text style={{ fontSize: 12, fontWeight: '600', color: '#222', marginTop: 2 }}>
+                <Text style={{ fontSize: 14, fontWeight: '600', color: colors.secondaryText, marginTop: 2 }}>
                   {addr.addressLine1}
                 </Text>
-                <Text style={{ fontSize: 11, color: '#666', marginTop: 1 }}>
+                <Text style={{ fontSize: 12, color: colors.secondaryText, marginTop: 1 }}>
                   {addr.city}, {addr.state || 'Karnataka'} - {addr.pincode}
                 </Text>
-              </BrutalCard>
+              </Card>
             ))}
           </View>
         )}
       </ScrollView>
 
       {/* Add Coordinates Modal */}
-      <Modal visible={modalVisible} animationType="slide" transparent>
-        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }}>
-          <View
-            style={{
-              backgroundColor: BrutalColors.bg,
-              borderTopWidth: 3,
-              borderTopColor: BrutalColors.black,
-              padding: 20,
-              maxHeight: '85%',
-            }}
-          >
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 16,
-              }}
-            >
+      <Sheet visible={modalVisible} title="Add delivery address" onClose={() => setModalVisible(false)}>
+{/* Label Chips */}
               <Text
                 style={{
-                  fontSize: 18,
-                  fontWeight: '900',
-                  textTransform: 'uppercase',
-                  color: BrutalColors.black,
-                }}
-              >
-                Add Delivery Coordinates
-              </Text>
-              <TouchableOpacity
-                onPress={() => setModalVisible(false)}
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderWidth: 2,
-                  borderColor: BrutalColors.black,
-                  backgroundColor: BrutalColors.white,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <MaterialIcons name="close" size={18} color={BrutalColors.black} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView showsVerticalScrollIndicator={false}>
-              {/* Label Chips */}
-              <Text
-                style={{
-                  fontSize: 11,
-                  fontWeight: '900',
-                  textTransform: 'uppercase',
+                  fontSize: 12,
+                  fontWeight: '600',
                   marginBottom: 6,
-                  color: BrutalColors.black,
+                  color: colors.text,
                 }}
               >
-                Waypoint Label:
+                Address label
               </Text>
               <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
                 {['Home', 'Work', 'Other'].map((l) => (
-                  <TouchableOpacity
+                  <Pressable
                     key={l}
                     onPress={() => setLabel(l)}
                     activeOpacity={0.8}
-                    style={{
-                      borderWidth: 2,
-                      borderColor: BrutalColors.black,
-                      backgroundColor: label === l ? BrutalColors.yellow : BrutalColors.white,
+                    style={{ borderRadius: 18,
+                      borderWidth: 0.5,
+                      borderColor: colors.separator,
+                      backgroundColor: label === l ? colors.accentSoft : colors.surface,
                       paddingHorizontal: 16,
                       paddingVertical: 7,
                     }}
                   >
                     <Text
                       style={{
-                        fontSize: 11,
-                        fontWeight: '900',
-                        textTransform: 'uppercase',
-                        color: BrutalColors.black,
+                        fontSize: 12,
+                        fontWeight: '600',
+                        color: colors.text,
                       }}
                     >
                       {l}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 ))}
               </View>
 
-              <BrutalInput
-                label="Street Address / Gate / Floor"
+              <Input
+                label="Street address, apartment, or floor"
                 value={streetAddress}
                 onChangeText={setStreetAddress}
                 placeholder="e.g. Flat 302, Palm Heights, 12th Main"
                 leftIcon="location-on"
               />
 
-              <BrutalInput
-                label="City / Hyperlocal Cluster"
+              <Input
+                label="City"
                 value={city}
                 onChangeText={setCity}
                 placeholder="e.g. Bengaluru"
                 leftIcon="location-city"
               />
 
-              <BrutalInput
-                label="Pincode / Postal Code"
+              <Input
+                label="Postal code"
                 value={pincode}
                 onChangeText={setPincode}
                 placeholder="560038"
@@ -362,8 +305,8 @@ export default function SavedAddressesScreen() {
                 leftIcon="pin"
               />
 
-              <BrutalButton
-                title={saving ? 'SAVING COORDINATES...' : 'CONFIRM WAYPOINT →'}
+              <Button
+                title={saving ? "Saving address…" : 'Save address'}
                 onPress={handleAddAddress}
                 loading={saving}
                 variant="yellow"
@@ -371,10 +314,8 @@ export default function SavedAddressesScreen() {
                 fullWidth
                 style={{ marginTop: 10 }}
               />
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+            
+</Sheet>
     </SafeAreaView>
   );
 }

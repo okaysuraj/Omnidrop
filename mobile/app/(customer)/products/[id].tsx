@@ -1,10 +1,11 @@
+import { Text, Pressable } from '@/components/ui';
+import { useAppTheme } from '@/providers/theme-provider';
 import {
-  BrutalBadge,
-  BrutalCard,
-  BrutalHeader,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+  Badge,
+  Card,
+  Header,
+} from '@/components/ui';
+import { Shadows, type AppColors } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
 import type * as Models from '@/types';
@@ -12,10 +13,11 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ProductDetailsScreen() {
+  const { colors } = useAppTheme();
   const { id, storeId } = useLocalSearchParams();
   const router = useRouter();
   const [product, setProduct] = useState<Models.Product | null>(null);
@@ -92,12 +94,12 @@ export default function ProductDetailsScreen() {
       <View
         style={{
           flex: 1,
-          backgroundColor: BrutalColors.bg,
+          backgroundColor: colors.background,
           justifyContent: 'center',
           alignItems: 'center',
         }}
       >
-        <ActivityIndicator size="large" color={BrutalColors.black} />
+        <ActivityIndicator size="large" color={colors.text} />
       </View>
     );
   }
@@ -107,36 +109,36 @@ export default function ProductDetailsScreen() {
       <SafeAreaView
         style={{
           flex: 1,
-          backgroundColor: BrutalColors.bg,
+          backgroundColor: colors.background,
           justifyContent: 'center',
           alignItems: 'center',
           padding: 20,
         }}
       >
-        <MaterialIcons name="inventory" size={48} color={BrutalColors.black} />
+        <MaterialIcons name="inventory" size={48} color={colors.text} />
         <Text
-          style={{ fontSize: 16, fontWeight: '900', textTransform: 'uppercase', marginTop: 12 }}
+          style={{ fontSize: 16, fontWeight: '600', marginTop: 12 }}
         >
-          SKU Not Discovered
+          Product unavailable
         </Text>
-        <TouchableOpacity
+        <Pressable
           onPress={() => router.back()}
           style={[
-            {
-              backgroundColor: BrutalColors.yellow,
-              borderWidth: 2,
-              borderColor: BrutalColors.black,
+            { borderRadius: 18,
+              backgroundColor: colors.accentSoft,
+              borderWidth: 0.5,
+              borderColor: colors.separator,
               paddingHorizontal: 20,
               paddingVertical: 10,
               marginTop: 16,
             },
-            BrutalShadow.sm,
+            Shadows.sm,
           ]}
         >
-          <Text style={{ fontWeight: '900', fontSize: 12, textTransform: 'uppercase' }}>
-            Return to Catalog
+          <Text style={{ fontWeight: '600', fontSize: 14, }}>
+            Back to Browse
           </Text>
-        </TouchableOpacity>
+        </Pressable>
       </SafeAreaView>
     );
   }
@@ -144,37 +146,36 @@ export default function ProductDetailsScreen() {
   const numPrice = Number(product.sellingPrice || 0);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: BrutalColors.bg }} edges={['top']}>
-      <BrutalTelemetryStrip text="⚡ 12-MIN DISPATCH · AUTHENTICATED PHYSICAL SKU" />
-      <BrutalHeader
-        title="Product Manifest"
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+      <Header
+        title="A closer look"
         subtitle={product.category?.name || 'Hyperlocal SKU'}
         rightAction={
-          <TouchableOpacity
+          <Pressable
             activeOpacity={0.8}
             onPress={() => router.push('/(customer)/cart')}
             style={[
-              {
+              { borderRadius: 18,
                 width: 36,
                 height: 36,
-                backgroundColor: BrutalColors.yellow,
-                borderWidth: 2,
-                borderColor: BrutalColors.black,
+                backgroundColor: colors.accentSoft,
+                borderWidth: 0.5,
+                borderColor: colors.separator,
                 alignItems: 'center',
                 justifyContent: 'center',
                 position: 'relative',
               },
-              BrutalShadow.sm,
+              Shadows.sm,
             ]}
           >
-            <MaterialIcons name="shopping-bag" size={18} color={BrutalColors.black} />
+            <MaterialIcons name="shopping-bag" size={18} color={colors.text} />
             {cartCount > 0 && (
               <View
                 style={{
                   position: 'absolute',
                   top: -5,
                   right: -5,
-                  backgroundColor: BrutalColors.black,
+                  backgroundColor: colors.text,
                   minWidth: 16,
                   height: 16,
                   alignItems: 'center',
@@ -182,22 +183,22 @@ export default function ProductDetailsScreen() {
                   paddingHorizontal: 2,
                 }}
               >
-                <Text style={{ color: BrutalColors.yellow, fontSize: 9, fontWeight: '900' }}>
+                <Text style={{ color: colors.accentSoft, fontSize: 12, fontWeight: '600' }}>
                   {cartCount}
                 </Text>
               </View>
             )}
-          </TouchableOpacity>
+          </Pressable>
         }
       />
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 24, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Product Image Card */}
-        <BrutalCard style={{ overflow: 'hidden', marginBottom: 16 }}>
+        <Card style={{ overflow: 'hidden', marginBottom: 16 }}>
           <View style={{ height: 260, position: 'relative' }}>
             <Image
               source={{
@@ -208,22 +209,21 @@ export default function ProductDetailsScreen() {
               style={{ width: '100%', height: '100%' }}
             />
             <View style={{ position: 'absolute', top: 10, left: 10 }}>
-              <BrutalBadge label={product.category?.name || 'FRESH SKU'} variant="yellow" />
+              <Badge label={product.category?.name || 'Local find'} variant="yellow" />
             </View>
             <View style={{ position: 'absolute', top: 10, right: 10 }}>
-              <BrutalBadge label="⚡ 12-MIN DISPATCH" variant="green" />
+              <Badge label="Local delivery" variant="green" />
             </View>
           </View>
-        </BrutalCard>
+        </Card>
 
         {/* Product Details Card */}
-        <BrutalCard style={{ padding: 18, marginBottom: 16 }}>
+        <Card style={{ padding: 18, marginBottom: 16 }}>
           <Text
             style={{
               fontSize: 22,
-              fontWeight: '900',
-              textTransform: 'uppercase',
-              color: BrutalColors.black,
+              fontWeight: '600',
+              color: colors.text,
               letterSpacing: -0.3,
             }}
           >
@@ -232,14 +232,13 @@ export default function ProductDetailsScreen() {
 
           <Text
             style={{
-              fontSize: 11,
-              fontWeight: '700',
-              color: '#666',
+              fontSize: 12,
+              fontWeight: '500',
+              color: colors.secondaryText,
               marginTop: 4,
-              textTransform: 'uppercase',
             }}
           >
-            Per {product.unit || product.weight || 'pack'} · Verified Shelf Inventory
+            Per {product.unit || product.weight || 'pack'}
           </Text>
 
           {/* Pricing Row */}
@@ -252,86 +251,84 @@ export default function ProductDetailsScreen() {
               gap: 8,
             }}
           >
-            <Text style={{ fontSize: 28, fontWeight: '900', color: BrutalColors.black }}>
+            <Text style={{ fontSize: 28, fontWeight: '600', color: colors.text }}>
               ₹{numPrice.toFixed(0)}
             </Text>
             {product.mrp && Number(product.mrp) > numPrice && (
               <Text
                 style={{
-                  fontSize: 14,
-                  color: '#888',
+                  fontSize: 16,
+                  color: colors.tertiaryText,
                   textDecorationLine: 'line-through',
-                  fontWeight: '700',
+                  fontWeight: '500',
                 }}
               >
                 ₹{Number(product.mrp).toFixed(0)}
               </Text>
             )}
-            <BrutalBadge label="IN STOCK" variant="green" size="xs" />
+            <Badge label="Available" variant="green" size="xs" />
           </View>
 
           {/* Description */}
           <View
-            style={{
-              backgroundColor: BrutalColors.subtle,
-              borderWidth: 1.5,
-              borderColor: BrutalColors.black,
+            style={{ borderRadius: 18,
+              backgroundColor: colors.subtle,
+              borderWidth: 0.5,
+              borderColor: colors.separator,
               padding: 12,
               marginBottom: 16,
             }}
           >
-            <Text style={{ fontSize: 12, color: '#222', lineHeight: 18, fontWeight: '500' }}>
+            <Text style={{ fontSize: 14, color: colors.secondaryText, lineHeight: 22, fontWeight: '500' }}>
               {product.description ||
-                'Locally sourced and packed at neighborhood micro-hub. 100% physical inventory verified with guaranteed 12-minute doorstep drop.'}
+                'Find this item at a shop in your neighborhood.'}
             </Text>
           </View>
 
           {/* Guarantee Highlights */}
           <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
             <View
-              style={{
+              style={{ borderRadius: 18,
                 flex: 1,
-                backgroundColor: '#FFFFFF',
-                borderWidth: 1.5,
-                borderColor: BrutalColors.black,
+                backgroundColor: colors.surface,
+                borderWidth: 0.5,
+                borderColor: colors.separator,
                 padding: 8,
               }}
             >
               <Text
                 style={{
-                  fontSize: 9,
-                  fontWeight: '900',
-                  color: BrutalColors.black,
-                  textTransform: 'uppercase',
+                  fontSize: 12,
+                  fontWeight: '600',
+                  color: colors.text,
                 }}
               >
-                ⚡ 12-MIN SLA
+                To your doorstep
               </Text>
-              <Text style={{ fontSize: 9, color: '#666', marginTop: 1 }}>
-                Express corridor drop
+              <Text style={{ fontSize: 12, color: colors.secondaryText, marginTop: 1 }}>
+                Local delivery
               </Text>
             </View>
             <View
-              style={{
+              style={{ borderRadius: 18,
                 flex: 1,
-                backgroundColor: '#FFFFFF',
-                borderWidth: 1.5,
-                borderColor: BrutalColors.black,
+                backgroundColor: colors.surface,
+                borderWidth: 0.5,
+                borderColor: colors.separator,
                 padding: 8,
               }}
             >
               <Text
                 style={{
-                  fontSize: 9,
-                  fontWeight: '900',
-                  color: BrutalColors.black,
-                  textTransform: 'uppercase',
+                  fontSize: 12,
+                  fontWeight: '600',
+                  color: colors.text,
                 }}
               >
-                🛡️ QUALITY CHECK
+                From your neighborhood
               </Text>
-              <Text style={{ fontSize: 9, color: '#666', marginTop: 1 }}>
-                Hub-verified shelf fresh
+              <Text style={{ fontSize: 12, color: colors.secondaryText, marginTop: 1 }}>
+                From a shop near you
               </Text>
             </View>
           </View>
@@ -340,97 +337,95 @@ export default function ProductDetailsScreen() {
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {/* Stepper */}
             <View
-              style={{
+              style={{ borderRadius: 18,
                 flexDirection: 'row',
                 alignItems: 'center',
-                borderWidth: 2,
-                borderColor: BrutalColors.black,
-                backgroundColor: BrutalColors.white,
+                borderWidth: 0.5,
+                borderColor: colors.separator,
+                backgroundColor: colors.surface,
               }}
             >
-              <TouchableOpacity
+              <Pressable accessibilityLabel="Decrease quantity"
                 onPress={() => setQuantity(Math.max(1, quantity - 1))}
                 style={{ width: 38, height: 44, alignItems: 'center', justifyContent: 'center' }}
               >
-                <MaterialIcons name="remove" size={18} color={BrutalColors.black} />
-              </TouchableOpacity>
+                <MaterialIcons name="remove" size={18} color={colors.text} />
+              </Pressable>
               <Text
                 style={{
                   width: 32,
                   textAlign: 'center',
-                  fontWeight: '900',
-                  fontSize: 15,
-                  color: BrutalColors.black,
+                  fontWeight: '600',
+                  fontSize: 17,
+                  color: colors.text,
                 }}
               >
                 {quantity}
               </Text>
-              <TouchableOpacity
+              <Pressable accessibilityLabel="Increase quantity"
                 onPress={() => setQuantity(quantity + 1)}
                 style={{ width: 38, height: 44, alignItems: 'center', justifyContent: 'center' }}
               >
-                <MaterialIcons name="add" size={18} color={BrutalColors.black} />
-              </TouchableOpacity>
+                <MaterialIcons name="add" size={18} color={colors.text} />
+              </Pressable>
             </View>
 
             {/* Add Button */}
-            <TouchableOpacity
+            <Pressable
               onPress={handleAddToCart}
               disabled={adding}
               activeOpacity={0.8}
               style={[
-                {
+                { borderRadius: 18,
                   flex: 1,
-                  backgroundColor: BrutalColors.yellow,
-                  borderWidth: 2,
-                  borderColor: BrutalColors.black,
+                  backgroundColor: colors.accentSoft,
+                  borderWidth: 0.5,
+                  borderColor: colors.separator,
                   alignItems: 'center',
                   justifyContent: 'center',
                   height: 44,
                   flexDirection: 'row',
                 },
-                BrutalShadow.sm,
+                Shadows.sm,
               ]}
             >
               {adding ? (
-                <ActivityIndicator size="small" color={BrutalColors.black} />
+                <ActivityIndicator size="small" color={colors.text} />
               ) : (
                 <>
                   <MaterialIcons
                     name="shopping-bag"
                     size={18}
-                    color={BrutalColors.black}
+                    color={colors.text}
                     style={{ marginRight: 6 }}
                   />
                   <Text
                     style={{
-                      fontSize: 12,
-                      fontWeight: '900',
-                      textTransform: 'uppercase',
-                      color: BrutalColors.black,
+                      fontSize: 14,
+                      fontWeight: '600',
+                      color: colors.text,
                     }}
                   >
                     Add • ₹{(numPrice * quantity).toFixed(0)}
                   </Text>
                 </>
               )}
-            </TouchableOpacity>
+            </Pressable>
           </View>
-        </BrutalCard>
+        </Card>
 
         {/* Similar Shelf Items */}
         {relatedProducts.length > 0 && (
           <View>
             <Text
               style={{
-                fontSize: 14,
-                fontWeight: '900',
-                textTransform: 'uppercase',
-                color: BrutalColors.black,
+                fontSize: 16,
+                fontWeight: '600',
+                color: colors.text,
                 marginBottom: 10,
               }}
             >
-              Similar Shelf Items
+              You might also like
             </Text>
 
             <View
@@ -442,16 +437,16 @@ export default function ProductDetailsScreen() {
               }}
             >
               {relatedProducts.map((item) => (
-                <BrutalCard key={item.id} style={{ width: '48%', padding: 8, overflow: 'hidden' }}>
-                  <TouchableOpacity
+                <Card key={item.id} style={{ width: '48%', padding: 8, overflow: 'hidden' }}>
+                  <Pressable
                     activeOpacity={0.85}
                     onPress={() => router.push(`/(customer)/products/${item.id}`)}
                   >
                     <View
-                      style={{
+                      style={{ borderRadius: 18,
                         height: 90,
-                        borderWidth: 1.5,
-                        borderColor: BrutalColors.black,
+                        borderWidth: 0.5,
+                        borderColor: colors.separator,
                         marginBottom: 6,
                       }}
                     >
@@ -466,10 +461,9 @@ export default function ProductDetailsScreen() {
                     </View>
                     <Text
                       style={{
-                        fontSize: 11,
-                        fontWeight: '900',
-                        textTransform: 'uppercase',
-                        color: BrutalColors.black,
+                        fontSize: 12,
+                        fontWeight: '600',
+                        color: colors.text,
                       }}
                       numberOfLines={1}
                     >
@@ -477,16 +471,16 @@ export default function ProductDetailsScreen() {
                     </Text>
                     <Text
                       style={{
-                        fontSize: 13,
-                        fontWeight: '900',
-                        color: BrutalColors.black,
+                        fontSize: 15,
+                        fontWeight: '600',
+                        color: colors.text,
                         marginTop: 2,
                       }}
                     >
                       ₹{Number(item.sellingPrice || 0).toFixed(0)}
                     </Text>
-                  </TouchableOpacity>
-                </BrutalCard>
+                  </Pressable>
+                </Card>
               ))}
             </View>
           </View>

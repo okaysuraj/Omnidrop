@@ -1,30 +1,25 @@
+import { Text, Pressable } from '@/components/ui';
+import { useAppTheme } from '@/providers/theme-provider';
 import {
-  BrutalBadge,
-  BrutalBottomNav,
-  BrutalCard,
-  BrutalHeader,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+  Badge,
+  BottomNav,
+  Card,
+  Header,
+} from '@/components/ui';
+import { Shadows, type AppColors } from '@/constants/theme';
 import { api } from '@/lib/api';
 import type * as Models from '@/types';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  RefreshControl,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function CustomerOrdersListScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const [orders, setOrders] = useState<Models.Order[]>([]);
-  const [activeTab, setActiveTab] = useState<'ALL' | 'ACTIVE' | 'COMPLETED'>('ALL');
+  const [activeTab, setActiveTab] = useState<'ALL' | "Current" | 'COMPLETED'>('ALL');
   const [loading, setLoading] = useState(true);
 
   const fetchOrders = async () => {
@@ -75,7 +70,7 @@ export default function CustomerOrdersListScreen() {
     ].includes(status);
 
   const filteredOrders = orders.filter((o) => {
-    if (activeTab === 'ACTIVE') return isActiveOrder(o.status);
+    if (activeTab === "Current") return isActiveOrder(o.status);
     if (activeTab === 'COMPLETED') return o.status === 'DELIVERED' || o.status === 'CANCELLED';
     return true;
   });
@@ -89,8 +84,8 @@ export default function CustomerOrdersListScreen() {
         1;
 
       return (
-        <BrutalCard style={{ padding: 14, marginBottom: 12 }}>
-          <TouchableOpacity
+        <Card style={{ padding: 14, marginBottom: 12 }}>
+          <Pressable
             activeOpacity={0.9}
             onPress={() => router.push(`/(customer)/order/${order.id}`)}
           >
@@ -105,17 +100,16 @@ export default function CustomerOrdersListScreen() {
               <View style={{ flex: 1, marginRight: 8 }}>
                 <Text
                   style={{
-                    fontSize: 15,
-                    fontWeight: '900',
-                    textTransform: 'uppercase',
-                    color: BrutalColors.black,
+                    fontSize: 17,
+                    fontWeight: '600',
+                    color: colors.text,
                   }}
                   numberOfLines={1}
                 >
                   {order.store?.name || 'Local Store Hub'}
                 </Text>
-                <Text style={{ fontSize: 10, fontWeight: '700', color: '#666', marginTop: 2 }}>
-                  MANIFEST #{order.id.slice(0, 8).toUpperCase()} ·{' '}
+                <Text style={{ fontSize: 12, fontWeight: '500', color: colors.secondaryText, marginTop: 2 }}>
+                  Order #{order.id.slice(0, 8).toUpperCase()} ·{' '}
                   {new Date(order.createdAt).toLocaleDateString('en-IN', {
                     day: 'numeric',
                     month: 'short',
@@ -125,13 +119,13 @@ export default function CustomerOrdersListScreen() {
                 </Text>
               </View>
 
-              <BrutalBadge label={order.status} variant={getStatusBadgeVariant(order.status)} />
+              <Badge label={order.status} variant={getStatusBadgeVariant(order.status)} />
             </View>
 
             <View
               style={{
-                borderTopWidth: 1.5,
-                borderTopColor: '#EEEEEE',
+                borderTopWidth: 0.5,
+                borderTopColor: colors.separator,
                 paddingTop: 8,
                 marginTop: 4,
                 flexDirection: 'row',
@@ -140,14 +134,14 @@ export default function CustomerOrdersListScreen() {
               }}
             >
               <View>
-                <Text style={{ fontSize: 10, fontWeight: '700', color: '#666' }}>
+                <Text style={{ fontSize: 12, fontWeight: '500', color: colors.secondaryText }}>
                   {itemCount} {itemCount === 1 ? 'item' : 'items'}
                 </Text>
                 <Text
                   style={{
                     fontSize: 16,
-                    fontWeight: '900',
-                    color: BrutalColors.black,
+                    fontWeight: '600',
+                    color: colors.text,
                     marginTop: 1,
                   }}
                 >
@@ -157,64 +151,62 @@ export default function CustomerOrdersListScreen() {
 
               <View
                 style={[
-                  {
-                    backgroundColor: isLive ? BrutalColors.yellow : BrutalColors.white,
-                    borderWidth: 1.5,
-                    borderColor: BrutalColors.black,
+                  { borderRadius: 18,
+                    backgroundColor: isLive ? colors.accentSoft : colors.surface,
+                    borderWidth: 0.5,
+                    borderColor: colors.separator,
                     paddingHorizontal: 12,
                     paddingVertical: 6,
                     flexDirection: 'row',
                     alignItems: 'center',
                   },
-                  isLive ? BrutalShadow.sm : {},
+                  isLive ? Shadows.sm : undefined,
                 ]}
               >
                 <Text
                   style={{
-                    fontSize: 11,
-                    fontWeight: '900',
-                    textTransform: 'uppercase',
-                    color: BrutalColors.black,
+                    fontSize: 12,
+                    fontWeight: '600',
+                    color: colors.text,
                     marginRight: 4,
                   }}
                 >
                   {isLive ? 'Live Track' : 'View Receipt'}
                 </Text>
-                <MaterialIcons name="arrow-forward" size={14} color={BrutalColors.black} />
+                <MaterialIcons name="arrow-forward" size={14} color={colors.text} />
               </View>
             </View>
-          </TouchableOpacity>
-        </BrutalCard>
+          </Pressable>
+        </Card>
       );
     },
-    [router],
+    [router, colors],
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: BrutalColors.bg }} edges={['top']}>
-      <BrutalTelemetryStrip text="⚡ FLIGHT HISTORY · ACTIVE & COMPLETED MISSIONS" />
-      <BrutalHeader
-        title="Order History"
-        subtitle="Network Transactions"
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+      <Header
+        title="Your orders"
+        subtitle="Little deliveries, all in one place"
         rightAction={
-          <TouchableOpacity
+          <Pressable accessibilityLabel="Refresh"
             activeOpacity={0.8}
             onPress={fetchOrders}
             style={[
-              {
+              { borderRadius: 18,
                 width: 36,
                 height: 36,
-                backgroundColor: BrutalColors.white,
-                borderWidth: 2,
-                borderColor: BrutalColors.black,
+                backgroundColor: colors.surface,
+                borderWidth: 0.5,
+                borderColor: colors.separator,
                 alignItems: 'center',
                 justifyContent: 'center',
               },
-              BrutalShadow.sm,
+              Shadows.sm,
             ]}
           >
-            <MaterialIcons name="refresh" size={20} color={BrutalColors.black} />
-          </TouchableOpacity>
+            <MaterialIcons name="refresh" size={20} color={colors.text} />
+          </Pressable>
         }
       />
 
@@ -222,7 +214,7 @@ export default function CustomerOrdersListScreen() {
         data={filteredOrders}
         keyExtractor={(item) => item.id}
         renderItem={renderOrderItem}
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 24, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
         windowSize={5}
         maxToRenderPerBatch={8}
@@ -231,103 +223,100 @@ export default function CustomerOrdersListScreen() {
           <RefreshControl
             refreshing={loading}
             onRefresh={fetchOrders}
-            tintColor={BrutalColors.black}
+            tintColor={colors.text}
           />
         }
         ListHeaderComponent={
           <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
-            {(['ALL', 'ACTIVE', 'COMPLETED'] as const).map((tab) => {
+            {(['ALL', "Current", 'COMPLETED'] as const).map((tab) => {
               const isSelected = activeTab === tab;
               return (
-                <TouchableOpacity
+                <Pressable
                   key={tab}
                   onPress={() => setActiveTab(tab)}
                   activeOpacity={0.8}
                   style={[
-                    {
+                    { borderRadius: 18,
                       flex: 1,
-                      borderWidth: 2,
-                      borderColor: BrutalColors.black,
-                      backgroundColor: isSelected ? BrutalColors.yellow : BrutalColors.white,
+                      borderWidth: 0.5,
+                      borderColor: colors.separator,
+                      backgroundColor: isSelected ? colors.accentSoft : colors.surface,
                       paddingVertical: 8,
                       alignItems: 'center',
                     },
-                    isSelected ? BrutalShadow.sm : {},
+                    isSelected ? Shadows.sm : undefined,
                   ]}
                 >
                   <Text
                     style={{
-                      fontSize: 11,
-                      fontWeight: '900',
-                      textTransform: 'uppercase',
-                      color: BrutalColors.black,
+                      fontSize: 12,
+                      fontWeight: '600',
+                      color: colors.text,
                     }}
                   >
                     {tab}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               );
             })}
           </View>
         }
         ListEmptyComponent={
           loading ? (
-            <ActivityIndicator size="large" color={BrutalColors.black} style={{ marginTop: 40 }} />
+            <ActivityIndicator size="large" color={colors.text} style={{ marginTop: 40 }} />
           ) : (
-            <BrutalCard style={{ padding: 30, alignItems: 'center', marginTop: 20 }}>
-              <MaterialIcons name="receipt-long" size={48} color={BrutalColors.black} />
+            <Card style={{ padding: 30, alignItems: 'center', marginTop: 20 }}>
+              <MaterialIcons name="receipt-long" size={48} color={colors.text} />
               <Text
                 style={{
-                  fontSize: 14,
-                  fontWeight: '900',
-                  textTransform: 'uppercase',
+                  fontSize: 16,
+                  fontWeight: '600',
                   marginTop: 12,
                 }}
               >
-                No Orders Discovered
+                Your first local find awaits
               </Text>
               <Text
                 style={{
-                  fontSize: 11,
-                  color: '#666',
+                  fontSize: 12,
+                  color: colors.secondaryText,
                   textAlign: 'center',
                   marginTop: 4,
                   marginBottom: 16,
                 }}
               >
-                When you place an order, live dispatch logs will stream here.
+                Your orders and delivery updates will appear here.
               </Text>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => router.push('/(customer)/products')}
                 style={[
-                  {
-                    backgroundColor: BrutalColors.yellow,
-                    borderWidth: 2,
-                    borderColor: BrutalColors.black,
+                  { borderRadius: 18,
+                    backgroundColor: colors.accentSoft,
+                    borderWidth: 0.5,
+                    borderColor: colors.separator,
                     paddingHorizontal: 20,
                     paddingVertical: 10,
                   },
-                  BrutalShadow.sm,
+                  Shadows.sm,
                 ]}
               >
                 <Text
                   style={{
-                    fontWeight: '900',
-                    fontSize: 12,
-                    textTransform: 'uppercase',
-                    color: BrutalColors.black,
+                    fontWeight: '600',
+                    fontSize: 14,
+                    color: colors.text,
                   }}
                 >
-                  Shop Essentials →
+                  Explore products
                 </Text>
-              </TouchableOpacity>
-            </BrutalCard>
+              </Pressable>
+            </Card>
           )
         }
       />
 
       {/* Unified Bottom Nav */}
-      <BrutalBottomNav currentTab="orders" />
+      <BottomNav currentTab="orders" />
     </SafeAreaView>
   );
 }

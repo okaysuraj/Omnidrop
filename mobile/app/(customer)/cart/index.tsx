@@ -1,11 +1,12 @@
+import { Text, TextInput, Pressable } from '@/components/ui';
+import { useAppTheme } from '@/providers/theme-provider';
 import {
-  BrutalBadge,
-  BrutalButton,
-  BrutalCard,
-  BrutalHeader,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+  Badge,
+  Button,
+  Card,
+  Header,
+} from '@/components/ui';
+import { Shadows, type AppColors } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { getErrorMessage } from '@/lib/errors';
 import type * as Models from '@/types';
@@ -13,18 +14,11 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function CartScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const [cart, setCart] = useState<Models.Cart | null>(null);
   const [promo, setPromo] = useState('');
@@ -80,19 +74,19 @@ export default function CartScreen() {
         setPromoDiscount(Number(res.discount || 0));
         setPromoApplied(true);
         Alert.alert(
-          'Voucher Applied',
+          "Promo applied",
           `Saved ₹${Number(res.discount || 0).toFixed(0)} on this order!`,
         );
       } else {
         setPromoApplied(false);
         setPromoDiscount(0);
-        Alert.alert('Invalid Voucher', 'This promo code is not applicable.');
+        Alert.alert("Promo unavailable", 'This promo code is not applicable.');
       }
     } catch (e) {
       setPromoApplied(false);
       setPromoDiscount(0);
       Alert.alert(
-        'Invalid Voucher',
+        "Promo unavailable",
         getErrorMessage(e) || getErrorMessage(e) || 'Promo code could not be applied.',
       );
     } finally {
@@ -101,96 +95,92 @@ export default function CartScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: BrutalColors.bg }} edges={['top']}>
-      <BrutalTelemetryStrip text="⚡ TOTE MANIFEST · VERIFIED SETTLEMENT LEDGER" />
-      <BrutalHeader title="Shopping Manifest" subtitle="Active Order Items" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+      <Header title="Your bag" subtitle="A few good things for your day" />
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 24, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
       >
         {loading ? (
-          <ActivityIndicator size="large" color={BrutalColors.black} style={{ marginTop: 40 }} />
+          <ActivityIndicator size="large" color={colors.text} style={{ marginTop: 40 }} />
         ) : !cart?.items || cart.items.length === 0 ? (
-          <BrutalCard style={{ padding: 32, alignItems: 'center', marginTop: 24 }}>
+          <Card style={{ padding: 32, alignItems: 'center', marginTop: 24 }}>
             <View
               style={[
-                {
+                { borderRadius: 32,
                   width: 64,
                   height: 64,
-                  backgroundColor: BrutalColors.yellow,
-                  borderWidth: 2,
-                  borderColor: BrutalColors.black,
+                  backgroundColor: colors.accentSoft,
+                  borderWidth: 0.5,
+                  borderColor: colors.separator,
                   alignItems: 'center',
                   justifyContent: 'center',
                   marginBottom: 14,
                 },
-                BrutalShadow.sm,
+                Shadows.sm,
               ]}
             >
-              <MaterialIcons name="shopping-bag" size={32} color={BrutalColors.black} />
+              <MaterialIcons name="shopping-bag" size={32} color={colors.text} />
             </View>
             <Text
               style={{
                 fontSize: 16,
-                fontWeight: '900',
-                textTransform: 'uppercase',
-                color: BrutalColors.black,
+                fontWeight: '600',
+                color: colors.text,
               }}
             >
-              Manifest Is Empty
+              Your bag is waiting
             </Text>
             <Text
               style={{
-                fontSize: 12,
-                color: '#666',
+                fontSize: 14,
+                color: colors.secondaryText,
                 textAlign: 'center',
                 marginTop: 4,
                 marginBottom: 18,
-                lineHeight: 17,
+                lineHeight: 21,
               }}
             >
-              No physical SKUs currently queued in your order tote. Explore our neighborhood
-              micro-hubs for instant 12-minute delivery.
+              Find your everyday favorites from the shops around you.
             </Text>
-            <TouchableOpacity
+            <Pressable
               onPress={() => router.push('/(customer)/products')}
               style={[
-                {
-                  backgroundColor: BrutalColors.yellow,
-                  borderWidth: 2,
-                  borderColor: BrutalColors.black,
+                { borderRadius: 18,
+                  backgroundColor: colors.accentSoft,
+                  borderWidth: 0.5,
+                  borderColor: colors.separator,
                   paddingHorizontal: 20,
                   paddingVertical: 11,
                 },
-                BrutalShadow.sm,
+                Shadows.sm,
               ]}
             >
               <Text
                 style={{
-                  fontWeight: '900',
-                  fontSize: 12,
-                  textTransform: 'uppercase',
-                  color: BrutalColors.black,
+                  fontWeight: '600',
+                  fontSize: 14,
+                  color: colors.text,
                 }}
               >
-                Browse Catalog →
+                Explore products
               </Text>
-            </TouchableOpacity>
-          </BrutalCard>
+            </Pressable>
+          </Card>
         ) : (
           <View style={{ gap: 14 }}>
             {/* Free Delivery SLA Progress Strip */}
             <View
               style={[
-                {
-                  backgroundColor: isFreeDelivery ? '#E8FBF4' : '#FFFDF0',
-                  borderWidth: 2,
-                  borderColor: BrutalColors.black,
+                { borderRadius: 18,
+                  backgroundColor: isFreeDelivery ? colors.successSoft : colors.warningSoft,
+                  borderWidth: 0.5,
+                  borderColor: colors.separator,
                   padding: 12,
                 },
-                BrutalShadow.sm,
+                Shadows.sm,
               ]}
             >
               <View
@@ -203,27 +193,26 @@ export default function CartScreen() {
               >
                 <Text
                   style={{
-                    fontSize: 11,
-                    fontWeight: '900',
-                    textTransform: 'uppercase',
-                    color: BrutalColors.black,
+                    fontSize: 12,
+                    fontWeight: '600',
+                    color: colors.text,
                   }}
                 >
                   {isFreeDelivery
-                    ? '🎉 FREE DISPATCH UNLOCKED!'
-                    : `⚡ ADD ₹${amountToFreeDelivery.toFixed(0)} MORE FOR FREE DISPATCH`}
+                    ? 'Your delivery is on us'
+                    : `Add ₹${amountToFreeDelivery.toFixed(0)} more for free delivery`}
                 </Text>
-                <BrutalBadge
+                <Badge
                   label={isFreeDelivery ? 'QUALIFIED' : 'TARGET ₹199'}
                   variant={isFreeDelivery ? 'green' : 'yellow'}
                 />
               </View>
               <View
-                style={{
+                style={{ borderRadius: 18,
                   height: 6,
-                  backgroundColor: '#E4E4DC',
-                  borderWidth: 1,
-                  borderColor: BrutalColors.black,
+                  backgroundColor: colors.separator,
+                  borderWidth: 0.5,
+                  borderColor: colors.separator,
                   overflow: 'hidden',
                 }}
               >
@@ -231,7 +220,7 @@ export default function CartScreen() {
                   style={{
                     width: `${Math.min(100, Math.round((subtotal / deliveryThreshold) * 100))}%`,
                     height: '100%',
-                    backgroundColor: isFreeDelivery ? BrutalColors.green : BrutalColors.yellow,
+                    backgroundColor: isFreeDelivery ? colors.successSoft : colors.accentSoft,
                   }}
                 />
               </View>
@@ -240,7 +229,7 @@ export default function CartScreen() {
             {/* Manifest List */}
             <View style={{ gap: 10 }}>
               {cart.items.map((item) => (
-                <BrutalCard
+                <Card
                   key={item.id}
                   style={{
                     padding: 12,
@@ -258,36 +247,35 @@ export default function CartScreen() {
                           item.product?.images?.[0] ||
                           'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=200',
                       }}
-                      style={{
+                      style={{ borderRadius: 27,
                         width: 54,
                         height: 54,
-                        borderWidth: 1.5,
-                        borderColor: BrutalColors.black,
+                        borderWidth: 0.5,
+                        borderColor: colors.separator,
                         marginRight: 10,
                       }}
                     />
                     <View style={{ flex: 1 }}>
                       <Text
                         style={{
-                          fontSize: 12,
-                          fontWeight: '900',
-                          textTransform: 'uppercase',
-                          color: BrutalColors.black,
+                          fontSize: 14,
+                          fontWeight: '600',
+                          color: colors.text,
                         }}
                         numberOfLines={1}
                       >
                         {item.product?.name || 'Product'}
                       </Text>
                       <Text
-                        style={{ fontSize: 10, fontWeight: '700', color: '#666', marginTop: 1 }}
+                        style={{ fontSize: 12, fontWeight: '500', color: colors.secondaryText, marginTop: 1 }}
                       >
                         Per {item.product?.unit || item.product?.weight || 'pack'}
                       </Text>
                       <Text
                         style={{
-                          fontSize: 14,
-                          fontWeight: '900',
-                          color: BrutalColors.black,
+                          fontSize: 16,
+                          fontWeight: '600',
+                          color: colors.text,
                           marginTop: 2,
                         }}
                       >
@@ -296,17 +284,17 @@ export default function CartScreen() {
                     </View>
                   </View>
 
-                  {/* Brutal Stepper */}
+                  
                   <View
-                    style={{
+                    style={{ borderRadius: 18,
                       flexDirection: 'row',
                       alignItems: 'center',
-                      borderWidth: 1.5,
-                      borderColor: BrutalColors.black,
-                      backgroundColor: BrutalColors.subtle,
+                      borderWidth: 0.5,
+                      borderColor: colors.separator,
+                      backgroundColor: colors.subtle,
                     }}
                   >
-                    <TouchableOpacity
+                    <Pressable accessibilityLabel="Decrease quantity"
                       onPress={() => updateQuantity(item.id, -1, item.quantity)}
                       style={{
                         width: 30,
@@ -315,20 +303,20 @@ export default function CartScreen() {
                         justifyContent: 'center',
                       }}
                     >
-                      <MaterialIcons name="remove" size={16} color={BrutalColors.black} />
-                    </TouchableOpacity>
+                      <MaterialIcons name="remove" size={16} color={colors.text} />
+                    </Pressable>
                     <Text
                       style={{
                         width: 26,
                         textAlign: 'center',
-                        fontWeight: '900',
-                        fontSize: 13,
-                        color: BrutalColors.black,
+                        fontWeight: '600',
+                        fontSize: 15,
+                        color: colors.text,
                       }}
                     >
                       {item.quantity}
                     </Text>
-                    <TouchableOpacity
+                    <Pressable accessibilityLabel="Increase quantity"
                       onPress={() => updateQuantity(item.id, 1, item.quantity)}
                       style={{
                         width: 30,
@@ -337,23 +325,23 @@ export default function CartScreen() {
                         justifyContent: 'center',
                       }}
                     >
-                      <MaterialIcons name="add" size={16} color={BrutalColors.black} />
-                    </TouchableOpacity>
+                      <MaterialIcons name="add" size={16} color={colors.text} />
+                    </Pressable>
                   </View>
-                </BrutalCard>
+                </Card>
               ))}
             </View>
 
             {/* Add More Items Button */}
-            <TouchableOpacity
+            <Pressable
               activeOpacity={0.8}
               onPress={() => router.push('/(customer)/products')}
               style={[
-                {
-                  borderWidth: 2,
+                { borderRadius: 18,
+                  borderWidth: 0.5,
                   borderStyle: 'dashed',
-                  borderColor: BrutalColors.black,
-                  backgroundColor: BrutalColors.white,
+                  borderColor: colors.separator,
+                  backgroundColor: colors.surface,
                   paddingVertical: 10,
                   alignItems: 'center',
                   flexDirection: 'row',
@@ -364,78 +352,75 @@ export default function CartScreen() {
               <MaterialIcons
                 name="add"
                 size={16}
-                color={BrutalColors.black}
+                color={colors.text}
                 style={{ marginRight: 4 }}
               />
               <Text
                 style={{
-                  fontWeight: '900',
-                  fontSize: 11,
-                  textTransform: 'uppercase',
-                  color: BrutalColors.black,
+                  fontWeight: '600',
+                  fontSize: 12,
+                  color: colors.text,
                 }}
               >
-                Add More Items From Shelves
+                Add a little more
               </Text>
-            </TouchableOpacity>
+            </Pressable>
 
             {/* Promo Voucher Box */}
-            <BrutalCard style={{ padding: 12 }}>
+            <Card style={{ padding: 12 }}>
               <Text
                 style={{
-                  fontSize: 10,
-                  fontWeight: '900',
-                  textTransform: 'uppercase',
-                  color: '#666',
+                  fontSize: 12,
+                  fontWeight: '600',
+                  color: colors.secondaryText,
                   marginBottom: 6,
                 }}
               >
-                Promotional Voucher Code
+                Have a promo code?
               </Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <TextInput
                   value={promo}
                   onChangeText={setPromo}
                   placeholder="e.g. OMNI50"
-                  placeholderTextColor="#888"
+                  placeholderTextColor={colors.tertiaryText}
                   autoCapitalize="characters"
-                  style={{
+                  style={{ borderRadius: 18,
                     flex: 1,
-                    backgroundColor: '#FFFFFF',
-                    borderWidth: 1.5,
-                    borderColor: BrutalColors.black,
+                    backgroundColor: colors.surface,
+                    borderWidth: 0.5,
+                    borderColor: colors.separator,
                     paddingHorizontal: 10,
                     height: 38,
-                    fontSize: 12,
-                    fontWeight: '900',
-                    textTransform: 'uppercase',
-                    color: BrutalColors.black,
+                    fontSize: 14,
+                    fontWeight: '600',
+                    color: colors.text,
                   }}
                 />
-                <TouchableOpacity
+                <Pressable
                   activeOpacity={0.8}
                   onPress={handleApplyPromo}
                   disabled={validatingPromo}
                   style={[
-                    {
-                      backgroundColor: BrutalColors.yellow,
-                      borderWidth: 1.5,
-                      borderColor: BrutalColors.black,
+                    { borderRadius: 18,
+                      backgroundColor: colors.accentSoft,
+                      borderWidth: 0.5,
+                      borderColor: colors.separator,
                       paddingHorizontal: 14,
                       justifyContent: 'center',
                     },
-                    BrutalShadow.sm,
+                    Shadows.sm,
                   ]}
                 >
-                  <Text style={{ fontSize: 11, fontWeight: '900', textTransform: 'uppercase' }}>
+                  <Text style={{ fontSize: 12, fontWeight: '600', }}>
                     {validatingPromo ? 'Checking...' : promoApplied ? 'Applied ✓' : 'Apply'}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               </View>
-            </BrutalCard>
+            </Card>
 
             {/* Receipt Summary Ledger */}
-            <BrutalCard style={{ padding: 16 }}>
+            <Card style={{ padding: 16 }}>
               <View
                 style={{
                   flexDirection: 'row',
@@ -443,52 +428,51 @@ export default function CartScreen() {
                   alignItems: 'center',
                   marginBottom: 12,
                   paddingBottom: 8,
-                  borderBottomWidth: 1.5,
-                  borderBottomColor: BrutalColors.black,
+                  borderBottomWidth: 0.5,
+                  borderBottomColor: colors.separator,
                 }}
               >
                 <Text
                   style={{
-                    fontSize: 12,
-                    fontWeight: '900',
-                    textTransform: 'uppercase',
-                    color: BrutalColors.black,
+                    fontSize: 14,
+                    fontWeight: '600',
+                    color: colors.text,
                   }}
                 >
-                  Receipt Breakdown
+                  Order summary
                 </Text>
-                <BrutalBadge label="VERIFIED" variant="green" />
+                <Badge label="Applied" variant="green" />
               </View>
 
               <View style={{ gap: 7 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#666' }}>Subtotal</Text>
-                  <Text style={{ fontSize: 12, fontWeight: '900', color: BrutalColors.black }}>
+                  <Text style={{ fontSize: 14, fontWeight: '500', color: colors.secondaryText }}>Subtotal</Text>
+                  <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>
                     ₹{subtotal.toFixed(0)}
                   </Text>
                 </View>
 
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#666' }}>
-                    Delivery Corridor SLA
+                  <Text style={{ fontSize: 14, fontWeight: '500', color: colors.secondaryText }}>
+                    Delivery
                   </Text>
                   <Text
                     style={{
-                      fontSize: 12,
-                      fontWeight: '900',
-                      color: deliveryFee === 0 ? '#008855' : BrutalColors.black,
+                      fontSize: 14,
+                      fontWeight: '600',
+                      color: deliveryFee === 0 ? colors.accent : colors.text,
                     }}
                   >
-                    {deliveryFee === 0 ? 'FREE' : `₹${deliveryFee.toFixed(0)}`}
+                    {deliveryFee === 0 ? "Free" : `₹${deliveryFee.toFixed(0)}`}
                   </Text>
                 </View>
 
                 {tax > 0 && (
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 12, fontWeight: '700', color: '#666' }}>
-                      Taxes & Regulatory Fee
+                    <Text style={{ fontSize: 14, fontWeight: '500', color: colors.secondaryText }}>
+                      Taxes & fees
                     </Text>
-                    <Text style={{ fontSize: 12, fontWeight: '900', color: BrutalColors.black }}>
+                    <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>
                       ₹{tax.toFixed(0)}
                     </Text>
                   </View>
@@ -496,10 +480,10 @@ export default function CartScreen() {
 
                 {promoApplied && (
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 12, fontWeight: '700', color: '#008855' }}>
-                      Voucher Discount
+                    <Text style={{ fontSize: 14, fontWeight: '500', color: colors.accent }}>
+                      Promo savings
                     </Text>
-                    <Text style={{ fontSize: 12, fontWeight: '900', color: '#008855' }}>
+                    <Text style={{ fontSize: 14, fontWeight: '600', color: colors.accent }}>
                       -₹{discount.toFixed(0)}
                     </Text>
                   </View>
@@ -512,28 +496,27 @@ export default function CartScreen() {
                     alignItems: 'center',
                     marginTop: 8,
                     paddingTop: 8,
-                    borderTopWidth: 2,
-                    borderTopColor: BrutalColors.black,
+                    borderTopWidth: 0.5,
+                    borderTopColor: colors.separator,
                   }}
                 >
                   <Text
                     style={{
-                      fontSize: 14,
-                      fontWeight: '900',
-                      textTransform: 'uppercase',
-                      color: BrutalColors.black,
+                      fontSize: 16,
+                      fontWeight: '600',
+                      color: colors.text,
                     }}
                   >
-                    Total Settlement
+                    Total
                   </Text>
-                  <Text style={{ fontSize: 22, fontWeight: '900', color: BrutalColors.black }}>
+                  <Text style={{ fontSize: 22, fontWeight: '600', color: colors.text }}>
                     ₹{total.toFixed(0)}
                   </Text>
                 </View>
               </View>
 
-              <BrutalButton
-                title="Proceed To Checkout →"
+              <Button
+                title="Continue to checkout"
                 onPress={() => {
                   if (promoApplied && promo.trim()) {
                     router.push({
@@ -549,7 +532,7 @@ export default function CartScreen() {
                 fullWidth
                 style={{ marginTop: 16 }}
               />
-            </BrutalCard>
+            </Card>
           </View>
         )}
       </ScrollView>

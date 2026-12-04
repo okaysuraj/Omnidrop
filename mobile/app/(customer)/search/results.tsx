@@ -1,29 +1,24 @@
+import { Text, TextInput, Pressable } from '@/components/ui';
+import { useAppTheme, useThemedStyles } from '@/providers/theme-provider';
 import {
-  BrutalBadge,
-  BrutalBottomNav,
-  BrutalCard,
-  BrutalHeader,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+  Badge,
+  BottomNav,
+  Card,
+  Header,
+} from '@/components/ui';
+import { Shadows, type AppColors } from '@/constants/theme';
 import { api } from '@/lib/api';
 import type * as Models from '@/types';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function SearchResultsScreen() {
+  const { colors } = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { q } = useLocalSearchParams();
   const initialQuery = Array.isArray(q) ? q[0] : q || '';
@@ -85,7 +80,7 @@ export default function SearchResultsScreen() {
     ({ item: product }: { item: Models.Product }) => {
       const isAdded = !!addedItems[product.id];
       return (
-        <TouchableOpacity
+        <Pressable
           style={styles.productCard}
           activeOpacity={0.85}
           onPress={() => router.push(`/(customer)/products/${product.id}`)}
@@ -104,7 +99,7 @@ export default function SearchResultsScreen() {
             />
             <View style={styles.categoryBadge}>
               <Text style={styles.categoryBadgeText}>
-                {product.category?.name?.toUpperCase() || 'SKU'}
+                {product.category?.name || 'Product'}
               </Text>
             </View>
           </View>
@@ -116,13 +111,13 @@ export default function SearchResultsScreen() {
 
             <View style={styles.priceRow}>
               <View>
-                <Text style={styles.priceUnitLabel}>PRICE</Text>
+                <Text style={styles.priceUnitLabel}>Total</Text>
                 <Text style={styles.productPrice}>
                   ₹{Number(product.sellingPrice ?? 0).toFixed(0)}
                 </Text>
               </View>
 
-              <TouchableOpacity
+              <Pressable
                 style={[styles.addBtn, isAdded && styles.addBtnSuccess]}
                 onPress={(e) => {
                   e.stopPropagation();
@@ -133,39 +128,38 @@ export default function SearchResultsScreen() {
                 <MaterialIcons
                   name={isAdded ? 'check' : 'add'}
                   size={18}
-                  color={isAdded ? BrutalColors.black : BrutalColors.white}
+                  color={isAdded ? colors.text : colors.surface}
                 />
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       );
     },
-    [addedItems],
+    [addedItems, styles, colors, router],
   );
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <BrutalTelemetryStrip left={`QUERY // "${searchQuery}"`} right={`HITS: ${products.length}`} />
 
-      <BrutalHeader
-        title="Search Radar"
-        subtitle="Catalog Hits"
+      <Header
+        title="Search results"
+        subtitle="Find something you’ll love"
         onBack={() => router.back()}
         rightAction={
-          <TouchableOpacity
+          <Pressable
             activeOpacity={0.8}
             style={styles.cartBtn}
             onPress={() => router.push('/(customer)/cart')}
           >
-            <MaterialIcons name="shopping-bag" size={18} color={BrutalColors.black} />
+            <MaterialIcons name="shopping-bag" size={18} color={colors.text} />
             {cartCount > 0 && (
               <View
                 style={{
                   position: 'absolute',
                   top: -5,
                   right: -5,
-                  backgroundColor: BrutalColors.black,
+                  backgroundColor: colors.text,
                   minWidth: 16,
                   height: 16,
                   alignItems: 'center',
@@ -173,37 +167,37 @@ export default function SearchResultsScreen() {
                   paddingHorizontal: 2,
                 }}
               >
-                <Text style={{ color: BrutalColors.yellow, fontSize: 8, fontWeight: '900' }}>
+                <Text style={{ color: colors.accentSoft, fontSize: 12, fontWeight: '600' }}>
                   {cartCount}
                 </Text>
               </View>
             )}
-          </TouchableOpacity>
+          </Pressable>
         }
       />
 
       {/* Query Bar */}
       <View style={styles.queryBarWrapper}>
         <View style={styles.queryInputBox}>
-          <MaterialIcons name="search" size={18} color={BrutalColors.black} />
+          <MaterialIcons name="search" size={18} color={colors.text} />
           <TextInput
             style={styles.queryTextInput}
             value={searchQuery}
             onChangeText={setSearchQuery}
             onSubmitEditing={handleSearchSubmit}
-            placeholder="FILTER BY SKU OR BRAND..."
-            placeholderTextColor="#888"
+            placeholder="Search products or brands…"
+            placeholderTextColor={colors.tertiaryText}
             returnKeyType="search"
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <MaterialIcons name="close" size={16} color={BrutalColors.black} />
-            </TouchableOpacity>
+            <Pressable accessibilityLabel="Close" onPress={() => setSearchQuery('')}>
+              <MaterialIcons name="close" size={16} color={colors.text} />
+            </Pressable>
           )}
         </View>
-        <TouchableOpacity style={styles.filterBtn} onPress={handleSearchSubmit} activeOpacity={0.8}>
-          <Text style={styles.filterBtnText}>SCAN</Text>
-        </TouchableOpacity>
+        <Pressable style={styles.filterBtn} onPress={handleSearchSubmit} activeOpacity={0.8}>
+          <Text style={styles.filterBtnText}>Search</Text>
+        </Pressable>
       </View>
 
       <FlatList
@@ -221,7 +215,7 @@ export default function SearchResultsScreen() {
         ListHeaderComponent={
           <>
             {/* Results Metadata Card */}
-            <BrutalCard style={{ marginBottom: 16, padding: 14 }}>
+            <Card style={{ marginBottom: 16, padding: 14 }}>
               <View
                 style={{
                   flexDirection: 'row',
@@ -230,102 +224,102 @@ export default function SearchResultsScreen() {
                 }}
               >
                 <View>
-                  <Text style={styles.resultsMetaLabel}>CORRIDOR RADAR REPORT</Text>
+                  <Text style={styles.resultsMetaLabel}>Search results</Text>
                   <Text style={styles.resultsQueryTitle}>
-                    "{searchQuery.toUpperCase() || 'ALL CATALOG'}"
+                    "{searchQuery || 'All products'}"
                   </Text>
                 </View>
-                <BrutalBadge label={`${products.length} SKUS FOUND`} variant="yellow" />
+                <Badge label={`${products.length} SKUS FOUND`} variant="yellow" />
               </View>
-            </BrutalCard>
+            </Card>
 
             {/* Product Catalog Grid Header */}
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>MATCHING INVENTORY</Text>
-              <Text style={styles.sectionCount}>{products.length} UNITS</Text>
+              <Text style={styles.sectionTitle}>matches</Text>
+              <Text style={styles.sectionCount}>{products.length} products</Text>
             </View>
           </>
         }
         ListEmptyComponent={
           loading ? (
-            <ActivityIndicator size="large" color={BrutalColors.black} style={{ marginTop: 40 }} />
+            <ActivityIndicator size="large" color={colors.text} style={{ marginTop: 40 }} />
           ) : (
-            <BrutalCard style={{ alignItems: 'center', paddingVertical: 32 }}>
-              <MaterialIcons name="error-outline" size={32} color={BrutalColors.urgentRed} />
-              <Text style={styles.emptyTitle}>NO MATCHING SKUS</Text>
+            <Card style={{ alignItems: 'center', paddingVertical: 32 }}>
+              <MaterialIcons name="error-outline" size={32} color={colors.danger} />
+              <Text style={styles.emptyTitle}>No products found</Text>
               <Text style={styles.emptySubtitle}>
-                Try adjusting keyword query or scanning another hub corridor.
+                Try another search or explore a different store.
               </Text>
-            </BrutalCard>
+            </Card>
           )
         }
       />
 
       {/* Unified Bottom Nav */}
-      <BrutalBottomNav currentTab="catalog" cartCount={cartCount} />
+      <BottomNav currentTab="catalog" cartCount={cartCount} />
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BrutalColors.canvas,
+    backgroundColor: colors.background,
   },
-  cartBtn: {
-    width: 36,
-    height: 36,
-    backgroundColor: BrutalColors.yellow,
-    borderWidth: 2,
-    borderColor: BrutalColors.black,
+  cartBtn: { borderRadius: 18,
+    width: 44,
+    height: 44,
+    backgroundColor: colors.accentSoft,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
-    ...BrutalShadow.sm,
+    ...Shadows.sm,
   },
   queryBarWrapper: {
     flexDirection: 'row',
     paddingHorizontal: 16,
     paddingVertical: 10,
     gap: 8,
-    backgroundColor: BrutalColors.white,
-    borderBottomWidth: 2,
-    borderBottomColor: BrutalColors.black,
+    backgroundColor: colors.surface,
+    borderBottomWidth: 0.5,
+    borderBottomColor: colors.separator,
   },
-  queryInputBox: {
+  queryInputBox: { borderRadius: 18,
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: BrutalColors.canvas,
-    borderWidth: 1.5,
-    borderColor: BrutalColors.black,
+    backgroundColor: colors.background,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
     paddingHorizontal: 10,
     gap: 8,
     height: 40,
   },
   queryTextInput: {
     flex: 1,
-    fontSize: 12,
-    fontWeight: '700',
-    color: BrutalColors.black,
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.text,
   },
-  filterBtn: {
-    backgroundColor: BrutalColors.yellow,
-    borderWidth: 2,
-    borderColor: BrutalColors.black,
+  filterBtn: { borderRadius: 18,
+    backgroundColor: colors.accentSoft,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
     paddingHorizontal: 14,
-    height: 40,
+    height: 44,
     justifyContent: 'center',
     alignItems: 'center',
-    ...BrutalShadow.sm,
+    ...Shadows.sm,
   },
   filterBtnText: {
-    fontSize: 11,
-    fontWeight: '900',
-    color: BrutalColors.black,
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.text,
   },
   scrollContent: {
-    padding: 16,
+    padding: 24,
     paddingBottom: 40,
   },
   columnWrapper: {
@@ -334,15 +328,15 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   resultsMetaLabel: {
-    fontSize: 9,
-    fontWeight: '900',
-    color: '#666',
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontWeight: '400',
+    color: colors.secondaryText,
+    letterSpacing: 0,
   },
   resultsQueryTitle: {
     fontSize: 16,
-    fontWeight: '900',
-    color: BrutalColors.black,
+    fontWeight: '600',
+    color: colors.text,
     marginTop: 2,
   },
   sectionHeader: {
@@ -353,30 +347,30 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: '900',
-    color: BrutalColors.black,
-    letterSpacing: 0.5,
+    fontSize: 22,
+    fontWeight: '600',
+    color: colors.text,
+    letterSpacing: 0,
   },
   sectionCount: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#666',
+    fontSize: 12,
+    fontWeight: '400',
+    color: colors.secondaryText,
   },
-  productCard: {
+  productCard: { borderRadius: 18,
     width: '48%',
-    backgroundColor: BrutalColors.white,
-    borderWidth: 2,
-    borderColor: BrutalColors.black,
-    ...BrutalShadow.sm,
+    backgroundColor: colors.surface,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
+    ...Shadows.sm,
     overflow: 'hidden',
   },
   productImageFrame: {
     width: '100%',
     height: 110,
-    backgroundColor: BrutalColors.canvas,
-    borderBottomWidth: 2,
-    borderBottomColor: BrutalColors.black,
+    backgroundColor: colors.background,
+    borderBottomWidth: 0.5,
+    borderBottomColor: colors.separator,
     position: 'relative',
   },
   productImage: {
@@ -387,22 +381,22 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 6,
     left: 6,
-    backgroundColor: BrutalColors.black,
+    backgroundColor: colors.text,
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
   categoryBadgeText: {
-    color: BrutalColors.white,
-    fontSize: 8,
-    fontWeight: '900',
+    color: colors.surface,
+    fontSize: 12,
+    fontWeight: '600',
   },
   productDetails: {
     padding: 10,
   },
   productName: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: BrutalColors.black,
+    fontSize: 17,
+    fontWeight: '600',
+    color: colors.text,
     minHeight: 32,
   },
   priceRow: {
@@ -412,37 +406,37 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   priceUnitLabel: {
-    fontSize: 8,
-    fontWeight: '900',
-    color: '#666',
+    fontSize: 12,
+    fontWeight: '400',
+    color: colors.secondaryText,
   },
   productPrice: {
     fontSize: 16,
-    fontWeight: '900',
-    color: BrutalColors.black,
+    fontWeight: '600',
+    color: colors.text,
   },
-  addBtn: {
-    width: 32,
-    height: 32,
-    backgroundColor: BrutalColors.black,
+  addBtn: { borderRadius: 16,
+    width: 44,
+    height: 44,
+    backgroundColor: colors.text,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: BrutalColors.black,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
   },
   addBtnSuccess: {
-    backgroundColor: BrutalColors.green,
+    backgroundColor: colors.successSoft,
   },
   emptyTitle: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: BrutalColors.black,
+    fontSize: 17,
+    fontWeight: '600',
+    color: colors.text,
     marginTop: 10,
-    letterSpacing: 0.5,
+    letterSpacing: 0,
   },
   emptySubtitle: {
-    fontSize: 11,
-    color: '#666',
+    fontSize: 12,
+    color: colors.secondaryText,
     textAlign: 'center',
     marginTop: 4,
     paddingHorizontal: 20,

@@ -1,28 +1,24 @@
+import { Text, Pressable } from '@/components/ui';
+import { useAppTheme, useThemedStyles } from '@/providers/theme-provider';
 import {
-  BrutalBadge,
-  BrutalBottomNav,
-  BrutalCard,
-  BrutalHeader,
-  BrutalTelemetryStrip,
-} from '@/components/brutal-ui';
-import { BrutalColors, BrutalShadow } from '@/constants/theme';
+  Badge,
+  BottomNav,
+  Card,
+  Header,
+} from '@/components/ui';
+import { Shadows, type AppColors } from '@/constants/theme';
 import { api } from '@/lib/api';
 import type * as Models from '@/types';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function CategoryListScreen() {
+  const { colors } = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const [categories, setCategories] = useState<Models.Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,7 +50,7 @@ export default function CategoryListScreen() {
 
   const renderCategoryItem = useCallback(
     ({ item: category }: { item: Models.Category }) => (
-      <TouchableOpacity
+      <Pressable
         style={styles.categoryCard}
         activeOpacity={0.85}
         onPress={() =>
@@ -77,53 +73,52 @@ export default function CategoryListScreen() {
             transition={150}
           />
           <View style={styles.categoryBadge}>
-            <Text style={styles.categoryBadgeText}>HUB AISLE</Text>
+            <Text style={styles.categoryBadgeText}>Explore</Text>
           </View>
         </View>
         <View style={styles.categoryInfo}>
           <Text style={styles.categoryName} numberOfLines={1}>
-            {category.name.toUpperCase()}
+            {category.name}
           </Text>
-          <Text style={styles.exploreLabel}>EXPLORE AISLE →</Text>
+          <Text style={styles.exploreLabel}>Shop this aisle</Text>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     ),
-    [router],
+    [router, styles],
   );
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <BrutalTelemetryStrip left="TAXONOMY // CATEGORY GRID" right="CORRIDORS: ACTIVE" />
 
-      <BrutalHeader
+      <Header
         title="Categories"
-        subtitle="Hyperlocal Aisles"
+        subtitle="Find your everyday favorites"
         onBack={() => router.back()}
         rightAction={
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <TouchableOpacity
+            <Pressable accessibilityLabel="Search"
               activeOpacity={0.8}
               style={styles.headerBtn}
               onPress={() => router.push('/(customer)/search/global')}
             >
-              <MaterialIcons name="search" size={18} color={BrutalColors.black} />
-            </TouchableOpacity>
-            <TouchableOpacity
+              <MaterialIcons name="search" size={18} color={colors.text} />
+            </Pressable>
+            <Pressable
               activeOpacity={0.8}
               style={[
                 styles.headerBtn,
-                { backgroundColor: BrutalColors.yellow, position: 'relative' },
+                { backgroundColor: colors.accentSoft, position: 'relative' },
               ]}
               onPress={() => router.push('/(customer)/cart')}
             >
-              <MaterialIcons name="shopping-bag" size={18} color={BrutalColors.black} />
+              <MaterialIcons name="shopping-bag" size={18} color={colors.text} />
               {cartCount > 0 && (
                 <View
                   style={{
                     position: 'absolute',
                     top: -5,
                     right: -5,
-                    backgroundColor: BrutalColors.black,
+                    backgroundColor: colors.text,
                     minWidth: 16,
                     height: 16,
                     alignItems: 'center',
@@ -131,12 +126,12 @@ export default function CategoryListScreen() {
                     paddingHorizontal: 2,
                   }}
                 >
-                  <Text style={{ color: BrutalColors.yellow, fontSize: 8, fontWeight: '900' }}>
+                  <Text style={{ color: colors.accentSoft, fontSize: 12, fontWeight: '600' }}>
                     {cartCount}
                   </Text>
                 </View>
               )}
-            </TouchableOpacity>
+            </Pressable>
           </View>
         }
       />
@@ -157,12 +152,12 @@ export default function CategoryListScreen() {
           <>
             {/* Title Section */}
             <View style={styles.titleSection}>
-              <Text style={styles.screenTitle}>PRODUCT TAXONOMY</Text>
-              <Text style={styles.screenSubtitle}>BROWSE BY LOCAL HUB INVENTORY CORRIDORS</Text>
+              <Text style={styles.screenTitle}>Shop by category</Text>
+              <Text style={styles.screenSubtitle}>Good things for every part of your day</Text>
             </View>
 
             {/* Promo Notice */}
-            <BrutalCard bg={BrutalColors.yellow} style={{ marginBottom: 20, padding: 14 }}>
+            <Card bg={colors.accentSoft} style={{ marginBottom: 20, padding: 14 }}>
               <View
                 style={{
                   flexDirection: 'row',
@@ -171,51 +166,51 @@ export default function CategoryListScreen() {
                   marginBottom: 6,
                 }}
               >
-                <BrutalBadge label="FREE DISPATCH" variant="black" />
-                <Text style={styles.noticeCode}>SLA &lt; 15 MIN</Text>
+                <Badge label="Local delivery" variant="black" />
+                <Text style={styles.noticeCode}>Local favorites</Text>
               </View>
-              <Text style={styles.bannerTitle}>HYPERLOCAL CORRIDORS ACTIVE</Text>
+              <Text style={styles.bannerTitle}>Shop close to home</Text>
               <Text style={styles.bannerSubtitle}>
-                Zero fulfillment surcharge on orders exceeding ₹199 from registered shelf partners.
+                Discover the local shops that make your neighborhood yours.
               </Text>
-            </BrutalCard>
+            </Card>
           </>
         }
         ListEmptyComponent={
           loading ? (
-            <ActivityIndicator size="large" color={BrutalColors.black} style={{ marginTop: 40 }} />
+            <ActivityIndicator size="large" color={colors.text} style={{ marginTop: 40 }} />
           ) : (
-            <BrutalCard style={{ alignItems: 'center', paddingVertical: 32 }}>
-              <MaterialIcons name="inventory" size={32} color={BrutalColors.black} />
-              <Text style={{ fontSize: 13, fontWeight: '900', marginTop: 8 }}>NO AISLES FOUND</Text>
-            </BrutalCard>
+            <Card style={{ alignItems: 'center', paddingVertical: 32 }}>
+              <MaterialIcons name="inventory" size={32} color={colors.text} />
+              <Text style={{ fontSize: 15, fontWeight: '600', marginTop: 8 }}>No categories available yet</Text>
+            </Card>
           )
         }
       />
 
       {/* Unified Bottom Nav */}
-      <BrutalBottomNav currentTab="catalog" cartCount={cartCount} />
+      <BottomNav currentTab="catalog" cartCount={cartCount} />
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BrutalColors.canvas,
+    backgroundColor: colors.background,
   },
-  headerBtn: {
-    width: 36,
-    height: 36,
-    backgroundColor: BrutalColors.white,
-    borderWidth: 2,
-    borderColor: BrutalColors.black,
+  headerBtn: { borderRadius: 18,
+    width: 44,
+    height: 44,
+    backgroundColor: colors.surface,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
     justifyContent: 'center',
     alignItems: 'center',
-    ...BrutalShadow.sm,
+    ...Shadows.sm,
   },
   scrollContent: {
-    padding: 16,
+    padding: 24,
     paddingBottom: 40,
   },
   columnWrapper: {
@@ -227,49 +222,49 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   screenTitle: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: BrutalColors.black,
+    fontSize: 34,
+    fontWeight: '600',
+    color: colors.text,
     letterSpacing: -0.5,
   },
   screenSubtitle: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#666',
+    fontSize: 12,
+    fontWeight: '500',
+    color: colors.secondaryText,
     marginTop: 2,
   },
   noticeCode: {
-    fontSize: 11,
-    fontWeight: '900',
-    color: BrutalColors.black,
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.text,
   },
   bannerTitle: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: BrutalColors.black,
-    letterSpacing: 0.5,
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.text,
+    letterSpacing: 0,
     marginBottom: 4,
   },
   bannerSubtitle: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
-    color: BrutalColors.black,
-    lineHeight: 16,
+    color: colors.text,
+    lineHeight: 20,
   },
-  categoryCard: {
+  categoryCard: { borderRadius: 18,
     width: '48%',
-    backgroundColor: BrutalColors.white,
-    borderWidth: 2,
-    borderColor: BrutalColors.black,
-    ...BrutalShadow.sm,
+    backgroundColor: colors.surface,
+    borderWidth: 0.5,
+    borderColor: colors.separator,
+    ...Shadows.sm,
     overflow: 'hidden',
   },
   imageContainer: {
     width: '100%',
     height: 100,
-    backgroundColor: BrutalColors.canvas,
-    borderBottomWidth: 2,
-    borderBottomColor: BrutalColors.black,
+    backgroundColor: colors.background,
+    borderBottomWidth: 0.5,
+    borderBottomColor: colors.separator,
     position: 'relative',
   },
   categoryImage: {
@@ -280,27 +275,27 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 6,
     left: 6,
-    backgroundColor: BrutalColors.black,
+    backgroundColor: colors.text,
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
   categoryBadgeText: {
-    color: BrutalColors.white,
-    fontSize: 8,
-    fontWeight: '900',
+    color: colors.surface,
+    fontSize: 12,
+    fontWeight: '600',
   },
   categoryInfo: {
     padding: 10,
   },
   categoryName: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: BrutalColors.black,
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.text,
   },
   exploreLabel: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#666',
+    fontSize: 12,
+    fontWeight: '400',
+    color: colors.secondaryText,
     marginTop: 4,
   },
 });
